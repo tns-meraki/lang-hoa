@@ -311,6 +311,7 @@ const moi=()=>({day:1,money:30,seed:'huongduong',hat:{hoami:4,huongduong:4},thay
   gio:0,qua:{},ca:{},cauHom:0,tcThu:{},doAn:{},anHom:{},nuoi:[],vuotHom:{},trai:false,vat:[],thucAnTrai:0,sp:{},tn:{day:0,mua:{}},tin:'Chào buổi sáng! Ben đang đứng gần hồ, hình như có chuyện muốn nhờ. Lại gần rồi bấm E (hoặc nút A).'});
 let S;
 try{S=JSON.parse(localStorage.langhoa)}catch{}
+const coLuu=!!S;
 if(!S)S=moi();
 S.gio??=0;S.donNho??=[];S.tc??={};S.noiHom??={};S.tangHom??={};S.qua??={};S.ca??={};S.cauHom??=0;S.tcThu??={};S.doAn??={};S.anHom??={};S.nuoi??=[];S.vuotHom??={};S.hat??={hoami:4,huongduong:4};S.thay??={};S.gioi??='nam';S.ao??='thuong';S.coAo??={thuong:1};S.vo??=null;S.ngayCuoi??=null;for(const f in HOA)S.stock[f]??=[];for(const i of IDS)S.kh[i]??={next:KHACH[i].mo,res:[]};
 S.bst??=Object.fromEntries(Object.keys(S.thay).map(f=>[f,1]));S.bstQua??=0;S.trai??=false;S.vat??=[];S.thucAnTrai??=0;S.sp??={};S.tn??={day:0,mua:{}};
@@ -1195,6 +1196,10 @@ $('hop').addEventListener('click',e=>{
   if(g==='muaHat'){const n=+b.dataset.n,c=n*HOA[v].hat;if(S.money>=c){S.money-=c;S.hat[v]=(S.hat[v]||0)+n;am('xu');veHud()}return moShop(G?.shop,true)}
   if(g==='qua')return nhanQuaSo();
   if(g==='dong')dong();
+  if(g==='tieptuc'){manHinhChinh.mo=false;$('hop').close();ac();if(AC?.state==='suspended')AC.resume();return loiChao()}
+  if(g==='choimoi')return coLuu?xacChoiMoi():choiMoiOk();
+  if(g==='choimoiOk')return choiMoiOk();
+  if(g==='vemenu')return manHinhChinh();
 });
 function moTu(){veTu();$('hop').showModal()}
 function veTu(){ // tủ đồ: xem trước, chọn giới tính và trang phục
@@ -1429,9 +1434,22 @@ addEventListener('resize',coGian);
 let truocDo=0;
 function vong(t){const dt=Math.min(.05,(t-truocDo)/1000||0);truocDo=t;capNhat(dt);khungHinh();requestAnimationFrame(vong)}
 
+const GHI_CONG='Hình: Sprout Lands của Cup Nooble · Tiny Garden của kathychow · PixelFarm của LushMustache · Ninja Adventure của pixel-boy';
+const loiChao=()=>noi('Làng hoa',S.tin+'<br><small>Đi lại: phím mũi tên / WASD. Tương tác: E hoặc phím cách.</small><br><small style="opacity:.7">'+GHI_CONG+'</small>');
+// Màn hình chính: Tiếp tục (nếu có bản lưu) / Chơi mới. manHinhChinh.mo chặn Esc đóng hộp.
+function manHinhChinh(){
+  const o=$('hop');o.innerHTML=`<div class="hop" style="text-align:center"><div style="font-family:Agbalumo,system-ui;font-size:44px;color:var(--man);font-weight:400;line-height:1.2">Làng hoa</div><p style="margin:6px 0 0">Trồng hoa, nghe chuyện, gói những bó hoa thật đẹp</p>
+    ${coLuu?`<div style="margin-top:18px"><button class="nut chinh" data-g="tieptuc" style="display:block;width:240px;margin:0 auto">Tiếp tục</button><small style="display:block;margin-top:4px">Ngày ${S.day} · ${muaNay().i} ${muaNay().ten} · 💰 ${S.money}k · ♥ ${tongTim()}</small></div>`:''}
+    <button class="nut${coLuu?'':' chinh'}" data-g="choimoi" style="display:block;width:240px;margin:12px auto 0">Chơi mới</button>
+    <small style="display:block;margin-top:24px;opacity:.6">${GHI_CONG}</small></div>`;
+  if(!o.open)o.showModal();manHinhChinh.mo=true;
+}
+function xacChoiMoi(){$('hop').innerHTML=`<div class="hop" style="text-align:center"><p style="margin:12px 0">Bắt đầu lại từ ngày 1? Tiến trình đang có (Ngày ${S.day}, ${S.money}k) sẽ mất.</p><div style="display:flex;gap:10px;justify-content:center;margin-top:14px"><button class="nut chinh" data-g="choimoiOk">Chơi mới</button><button class="nut" data-g="vemenu">Quay lại</button></div></div>`}
+function choiMoiOk(){localStorage.langhoa=JSON.stringify(moi());sessionStorage.vaoThang=1;location.reload()}
+$('hop').addEventListener('cancel',e=>{if(manHinhChinh.mo)e.preventDefault()});
 Promise.all(Object.entries(SRC).map(([k,v])=>nap(v).then(im=>I[k]=im))).then(()=>{
   taoAo();DUONG=luoiDuong();raiCanh();veLangTinh();veVuonTinh();veTraiTinh();veTrongTinh();lamVaCham();coGian();veHud();nhac();
-  noi('Làng hoa',S.tin+'<br><small>Đi lại: phím mũi tên / WASD. Tương tác: E hoặc phím cách.</small><br><small style="opacity:.7">Hình: Sprout Lands của Cup Nooble · Tiny Garden của kathychow · PixelFarm của LushMustache · Ninja Adventure của pixel-boy</small>');
+  if(sessionStorage.vaoThang){sessionStorage.removeItem('vaoThang');loiChao()}else manHinhChinh();
   requestAnimationFrame(vong);
 }).catch(s=>{document.body.innerHTML=`<p style="color:#fff;padding:20px;font:16px sans-serif">Không tải được hình: ${s}. Hãy để file này cùng thư mục với thư mục assets.</p>`});
 </script>
