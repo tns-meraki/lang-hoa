@@ -1,0 +1,20 @@
+# Làng hoa
+
+Game pixel thư giãn: trồng hoa trong vườn, nghe chuyện dân làng và gói những bó hoa hợp với từng câu chuyện.
+
+- **Chơi:** mở `lang-hoa.html` (hoặc `index.html`) bằng trình duyệt. Không cần cài đặt.
+- **Điều khiển:** phím mũi tên / WASD để đi, E hoặc phím cách để tương tác. Trên điện thoại có nút bấm trên màn hình.
+- **Thời gian:** 1 ngày trong game = 6 phút ngoài đời. Vào tiệm hoa để đi ngủ sang ngày mới.
+- `tiem-hoa.html` là bản đầu tiên, giao diện bảng, không có bản đồ.
+
+## Hình ảnh và ghi công
+
+| Bộ hình | Tác giả | Giấy phép |
+|---|---|---|
+| [Sprout Lands (Basic pack)](https://cupnooble.itch.io/sprout-lands-asset-pack) | **Cup Nooble** | Bản miễn phí: chỉ dùng cho dự án không bán, phải ghi công, không được chia sẻ lại bộ hình |
+| [16x16 Tiny Garden](https://kathychow.itch.io/16x16-tiny-garden-free-pack) | kathychow | Được dùng trong game, không được chia sẻ lại bộ hình |
+| [PixelFarm](https://lushmustache.itch.io/pixelfarm) | LushMustache | CC0 |
+| [Ninja Adventure](https://pixel-boy.itch.io/ninja-adventure-asset-pack) | pixel-boy | CC0 |
+
+Một số hình đã được chỉnh màu cho hợp nhau bằng `assets/chuan-bi-hinh.py`.
+Game này miễn phí, không thương mại. Hình ảnh trong `assets/` thuộc về các tác giả trên; vui lòng không lấy riêng bộ hình ra dùng lại.
