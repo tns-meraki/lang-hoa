@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Làng hoa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Agbalumo&display=swap&subset=vietnamese" rel="stylesheet">
 <style>
 :root{--la:#3b2a3f;--giay:#f6ecd4;--vien:#6e4a5c;--man:#c2456a;--xanh:#5f8f4e}
 *{box-sizing:border-box;margin:0}
@@ -29,9 +30,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #loi .chon{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:flex-end}
 #goiy{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:4px 12px;font-size:14px;display:none}
 
-#thanh{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:none;gap:4px;padding:6px}
+#thanh{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:none;gap:6px;padding:8px;max-width:calc(100vw - 16px);overflow-x:auto}
 #thanh.mo{display:flex}
-#thanh button{width:46px;height:52px;border-radius:6px;display:grid;justify-items:center;align-content:center;font-size:11px;line-height:1}
+#thanh button{width:60px;height:68px;border-radius:8px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:13px;font-weight:800;line-height:1}
+@media(max-width:620px){#thanh button{width:44px;height:56px;font-size:11px}}
 #thanh button[aria-pressed=true]{background:#fff;box-shadow:0 0 0 3px var(--man)}
 .sp{width:32px;height:32px;background-image:url(assets/game/hoa.png);background-repeat:no-repeat;image-rendering:pixelated;background-size:288px 256px}
 
@@ -176,6 +178,8 @@ const CAY=[[1,1,0],[36,1,0],[1,8,1],[37,9,0],[2,24,0],[37,25,1],[24,24,0],[10,10
 const LOAI_CAY=[[1,0,2,2],[3,0,2,2],[0,0,1,2]]; // vị trí hình trong Basic_Grass_Biom_things: sx, sy, rộng, cao
 const BUI=[];        // bụi, đồ trang trí nhỏ: điền lúc dựng làng
 let DUONG=null;
+const BIEN=[];       // chữ trên biển hiệu: [chữ, x, y, màu, cỡ] theo điểm ảnh bản đồ
+let CHU=[];          // chữ cần vẽ trong khung hình này
 const DEN=[];        // vị trí bóng đèn đường (điểm ảnh)
 // 4 mảnh đất 4×4 trong vườn: góc trên trái của mỗi mảnh
 const MANH=[[3,3],[11,3],[3,8],[11,8]];
@@ -292,9 +296,9 @@ function veNha(g,n){
   ve1(g,'nha',3,1,x+c,y+3);
   g.fillStyle='#6e4a5c';g.fillRect(x*T-1,y*T+2,1,4*T-2);g.fillRect((x+w)*T,y*T+2,1,4*T-2);g.fillRect(x*T-1,y*T+2,w*T+2,1);
   g.fillStyle='#0002';g.fillRect(x*T,(y+4)*T,w*T,2);
-  if(n.ten){const bw=Math.min(w-1,n.ten.length*0.38+1)*T,bx=(x+w/2)*T-bw/2,by=(y+1.5)*T;
-    g.fillStyle='#6e4a5c';g.fillRect(bx-1,by-1,bw+2,12);g.fillStyle='#f3e2b4';g.fillRect(bx,by,bw,10);
-    g.font='bold 7px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=n.mau;g.fillText(n.ten,bx+bw/2,by+5.5)}
+  if(n.ten){const bw=Math.min(w*T-6,n.ten.length*5+12),bx=Math.round((x+w/2)*T-bw/2),by=(y+1.4)*T;
+    g.fillStyle='#6e4a5c';g.fillRect(bx-1,by-1,bw+2,14);g.fillStyle='#f3e2b4';g.fillRect(bx,by,bw,12);g.fillStyle='#fff5d6';g.fillRect(bx,by,bw,1);g.fillStyle='#d9c08a';g.fillRect(bx,by+11,bw,1);
+    BIEN.push([n.ten,bx+bw/2,by+6.5,n.mau,8])}
 }
 // Đá lát pixel: mẫu 32×32 lặp liền mạch, viên đá bo góc, có viền sáng trên và bóng dưới
 function taoDa(){
@@ -348,17 +352,19 @@ function veLangTinh(){
     g.drawImage(I.hoa,HOA[hoaVong[k%6]].cot*T,96,T,32,Math.round(x-8),Math.round(y-26),T,32)}
   const ghe=(x,y)=>{g.fillStyle='#6e4a5c';g.fillRect(x-1,y-1,20,9);g.fillStyle='#b9824f';g.fillRect(x,y,18,3);g.fillStyle='#d39a68';g.fillRect(x,y,18,1);g.fillStyle='#8a5a35';g.fillRect(x,y+4,18,2);g.fillRect(x+1,y+6,2,2);g.fillRect(x+15,y+6,2,2)};
   for(const a of [.75,2.35,3.95,5.5]){ghe(Math.round(SAN.x+Math.cos(a)*(SAN.r-14)-9),Math.round(SAN.y+Math.sin(a)*(SAN.r-14)-4))}
-  DEN.length=0;
+  DEN.length=0;BIEN.length=0;
   const den=(x,y)=>{DEN.push([x+4,y-17]);g.fillStyle='#4a3a4a';g.fillRect(x+3,y-14,2,16);g.fillRect(x+1,y+1,6,2);g.fillStyle='#4a3a4a';g.fillRect(x,y-20,8,7);g.fillStyle='#ffe7a1';g.fillRect(x+1,y-19,6,5);g.fillStyle='#fff6d0';g.fillRect(x+2,y-18,2,2);g.fillStyle='#4a3a4a';g.fillRect(x+1,y-21,6,1)};
-  for(const i of [9,15,25,31,37])den(i*T+4,12*T+12);
+  for(const i of [12,25,31,37])den(i*T+4,12*T+12);
   for(const j of [3,8,19,24])den(18*T+4,j*T+12);
   // Nhà
   for(const n of NHA)veNha(g,n);
   // Khu vườn có rào trước cổng
   for(let i=1;i<=6;i++){ve1(g,'rao',1,0,i,10.5)}ve1(g,'rao',0,1,1,11);ve1(g,'rao',0,1,1,12);ve1(g,'rao',3,1,6,11);ve1(g,'rao',3,1,6,12);
   for(let i=2;i<6;i++){g.drawImage(I.hoa,HOA[['hong','huongduong','oaihuong','hoami'][i-2]].cot*T,96,T,32,i*T,11*T-12,T,32)}
-  g.fillStyle='#6e4a5c';g.fillRect(CONG[0]*T+1,CONG[1]*T+3,14,9);g.fillStyle='#f3e2b4';g.fillRect(CONG[0]*T+2,CONG[1]*T+4,12,7);
-  g.font='bold 5px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#3c6b3a';g.fillText('VƯỜN',CONG[0]*T+8,CONG[1]*T+8);
+  // Bảng "Vườn hoa" lớn cạnh cổng, có hai chân cột
+  {const bx=7*T+1,by=10*T+6,bw=48,bh=21;g.fillStyle='#6e4a5c';g.fillRect(bx+6,by+bh,3,10);g.fillRect(bx+bw-9,by+bh,3,10);g.fillStyle='#8a5a35';g.fillRect(bx+7,by+bh,1,10);g.fillRect(bx+bw-8,by+bh,1,10);
+   g.fillStyle='#6e4a5c';g.fillRect(bx-1,by-1,bw+2,bh+2);g.fillStyle='#f3e2b4';g.fillRect(bx,by,bw,bh);g.fillStyle='#fff5d6';g.fillRect(bx,by,bw,1);g.fillStyle='#d9c08a';g.fillRect(bx,by+bh-1,bw,1);
+   BIEN.push(['Vườn hoa',bx+bw/2,by+7,'#3c6b3a',9]);BIEN.push(["← lối vào",bx+bw/2,by+15.5,"#8a5a2e",6])}
   // Đồ nhỏ rải trên cỏ: hoa dại, nấm, đá, gốc cây, mầm (vẽ thẳng vào nền, không chắn đường)
   for(const [sx,sy,x,y] of BUI.filter(b=>b[4]==='nho'))g.drawImage(I.vat,sx*T,sy*T,T,T,x,y,T,T);
   NEN.lang=c;
@@ -451,7 +457,7 @@ function oDuoiChuot(e){const r=cv.getBoundingClientRect();return [Math.floor(((e
 
 // ================= Nhân vật =================
 const HUONG={0:[0,1],1:[0,-1],2:[-1,0],3:[1,0]}; // 0 xuống, 1 lên, 2 trái, 3 phải
-let buoc=0,cam={x:0,y:0},chu=[];
+let buoc=0,cam={x:0,y:0};
 const truoc=()=>{const [dx,dy]=HUONG[S.huong];return [Math.floor((S.px+dx*12)/T),Math.floor((S.py-4+dy*12)/T)]};
 let gioCu='';
 function troiGio(dt){
@@ -601,7 +607,7 @@ function veHud(){
 }
 function veThanh(){
   if(S.scene!=='vuon')return;
-  $('thanh').innerHTML=hoaCo().map((f,i)=>`<button aria-pressed="${f===S.seed}" data-h="${f}" title="${HOA[f].ten}: hạt ${HOA[f].hat}k, nở sau ${HOA[f].ngay} ngày">${anhHoa(f,26)}<span>${i+1} · ${S.stock[f].length}</span></button>`).join('');
+  $('thanh').innerHTML=hoaCo().map((f,i)=>`<button aria-pressed="${f===S.seed}" data-h="${f}" title="${HOA[f].ten}: hạt ${HOA[f].hat}k, nở sau ${HOA[f].ngay} ngày">${anhHoa(f,innerWidth<620?28:38)}<span>${i+1} · ${S.stock[f].length}</span></button>`).join('');
   $('thanh').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.seed=b.dataset.h;veThanh()});
 }
 
@@ -617,7 +623,7 @@ function trangTri(){
   if(S.mua.cay){cx.drawImage(I.noi,4*T,T,T,T,x-T,y,T,T);cx.drawImage(I.noi,6*T,T,T,T,x+T,y,T,T)}
   if(S.mua.den){for(const dx of [-2.2,2.6]){cx.fillStyle='#6e4a5c';cx.fillRect(x+dx*T+5,y-14,1,5);cx.fillStyle='#d6463e';cx.fillRect(x+dx*T+2,y-9,7,9);cx.fillStyle='#ff9a8a';cx.fillRect(x+dx*T+3,y-8,2,5)}}
   if(S.mua.chuong){cx.fillStyle='#8a5a35';cx.fillRect(x+3,y-17,10,2);cx.fillStyle='#d8e0e4';for(let k=0;k<4;k++)cx.fillRect(x+4+k*2.5,y-15,1,5+k%2*3)}
-  if(S.mua.bang){const bx=x+2.2*T,by=y+T+2;cx.fillStyle='#8a5a35';cx.fillRect(bx,by,20,14);cx.fillStyle='#2f4a3e';cx.fillRect(bx+2,by+2,16,9);cx.font='6px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(TROI[S.mai].i,bx+10,by+7)}
+  if(S.mua.bang){const bx=x+2.2*T,by=y+T+2;cx.fillStyle='#8a5a35';cx.fillRect(bx,by,20,14);cx.fillStyle='#2f4a3e';cx.fillRect(bx+2,by+2,16,9);viet(TROI[S.mai].i,bx+10,by+7,7)}
   if(S.mua.meo){const f=Math.floor(performance.now()/400)%2;cx.drawImage(I.meo,32,24,16,24,x-3*T,y+T-8+f,16,24)}
 }
 function khungHinh(){
@@ -638,23 +644,24 @@ function khungHinh(){
       vat.push({y,v:()=>{const nhin=Math.hypot(S.px-x,S.py-y)<40?(Math.abs(S.px-x)>Math.abs(S.py-y)?(S.px<x?2:3):(S.py<y?1:0)):0;veNguoi('nv-'+id,x,y,nhin,0);
         const dau=donCua(id)?'🌸':coNhiemVu(id)?'!':'';
         if(dau){const bob=Math.sin(performance.now()/250+a)*1.5;cx.fillStyle='#f6ecd4';cx.fillRect(x-5,y-29+bob,10,10);cx.fillStyle='#6e4a5c';cx.fillRect(x-5,y-29+bob,10,1);cx.fillRect(x-5,y-20+bob,10,1);cx.fillRect(x-5,y-29+bob,1,10);cx.fillRect(x+4,y-29+bob,1,10);
-          cx.font=dau==='!'?'bold 8px sans-serif':'7px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#c2456a';cx.fillText(dau,x,y-23.5+bob)}
-        cx.font='5px system-ui,sans-serif';cx.textAlign='center';cx.fillStyle='#3b2a3f';cx.fillText(KHACH[id].ten,x,y+5)}});
+          viet(dau,x,y-23.5+bob,dau==='!'?9:7,'#c2456a')}
+        viet(KHACH[id].ten,x,y+5,5.5,'#3b2a3f','#f6ecd4cc')}});
     }
   }else{
     // cây trong vườn
     for(const [k,p] of Object.entries(S.o)){const [i,j]=k.split(',').map(Number),t=p.age/HOA[p.f].ngay,g=p.age<=0?0:t<.5?1:t<1?2:3,[sy,h]=[[32,16],[48,16],[72,24],[96,32]][g];
       if(p.wet){cx.fillStyle='#4a2f2f55';cx.fillRect(i*T+1,j*T+1,T-2,T-2)}
       vat.push({y:(j+1)*T,v:()=>cx.drawImage(I.hoa,HOA[p.f].cot*T,sy,T,h,i*T,(j+1)*T-h-1,T,h)})}
-    MANH.forEach(([x,y],m)=>{if(m<S.mo)return;cx.fillStyle='#2b263399';cx.fillRect(x*T,y*T,4*T,4*T);cx.font='bold 7px system-ui,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#fff';
-      cx.fillText(m===S.mo?`Mở: ${MANH_GIA[m]}k`:'Chưa mở',(x+2)*T,(y+2)*T)});
+    MANH.forEach(([x,y],m)=>{if(m<S.mo)return;cx.fillStyle='#2b263399';cx.fillRect(x*T,y*T,4*T,4*T);
+      if(m===S.mo){viet('Mảnh '+(m+1),(x+2)*T,(y+1.4)*T,8,'#fff','#2b2633');viet(`Mở: ${MANH_GIA[m]}k`,(x+2)*T,(y+2.5)*T,10,'#ffe08a','#2b2633')}
+      else viet('Chưa mở',(x+2)*T,(y+2)*T,9,'#fff','#2b2633')});
     if(!dangNoi()){const [i,j]=truoc();if(manhCua(i,j)>=0){cx.strokeStyle='#fff';cx.lineWidth=1;cx.strokeRect(i*T+.5,j*T+.5,T-1,T-1)}}
   }
   vat.push({y:S.py,v:()=>veNguoi('ban',S.px,S.py,S.huong,buoc?Math.floor(buoc)%4:0)});
   vat.sort((a,b)=>a.y-b.y).forEach(o=>o.v());
   // chữ bay
-  chuBay=chuBay.filter(c=>(c.s+=1/60)<1);cx.font='bold 7px system-ui,sans-serif';cx.textAlign='center';
-  for(const c of chuBay){cx.fillStyle=`rgba(255,255,255,${1-c.s})`;cx.fillText(c.t,c.x,c.y-c.s*14)}
+  chuBay=chuBay.filter(c=>(c.s+=1/60)<1);
+  for(const c of chuBay)viet(c.t,c.x,c.y-c.s*14,8,`rgba(255,255,255,${1-c.s})`,`rgba(43,38,51,${.8*(1-c.s)})`);
   // bóng tối buổi tối
   const h=gioGame(),toi=h<17?0:Math.min(.55,(h-17)/4*.55);
   if(toi>0){
@@ -674,6 +681,19 @@ function khungHinh(){
   if(S.thoi==='mua'){cx.strokeStyle='#ffffff66';cx.lineWidth=1;const t=performance.now()/4;cx.beginPath();for(let k=0;k<90;k++){const x=(k*97+t*1.5)%cv.width,y=(k*53+t*6)%cv.height;cx.moveTo(x,y);cx.lineTo(x-3,y+9)}cx.stroke();cx.fillStyle='#3a5a7a22';cx.fillRect(0,0,cv.width,cv.height)}
   if(S.thoi==='gat'){cx.fillStyle='#ffb04018';cx.fillRect(0,0,cv.width,cv.height)}
   if(S.thoi==='may'){cx.fillStyle='#30304012';cx.fillRect(0,0,cv.width,cv.height)}
+  if(S.scene==='lang')for(const [t,x,y,m,c] of BIEN)viet(t,x,y,c,m);
+  veChu();
+}
+function viet(t,x,y,co,mau='#3b2a3f',vien=null){CHU.push([t,x,y,co,mau,vien])}
+function veChu(){
+  cx.setTransform(1,0,0,1,0,0);cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';
+  for(const [t,x,y,co,mau,vien] of CHU){
+    const px=Math.round((x-cam.x)*Z),py=Math.round((y-cam.y)*Z);
+    if(px<-200||py<-50||px>cv.width+200||py>cv.height+50)continue;
+    cx.font=`${Math.round(co*Z)}px ${'Agbalumo, system-ui, sans-serif'}`;
+    if(vien){cx.strokeStyle=vien;cx.lineWidth=Math.max(2,Z*1.2);cx.strokeText(t,px,py)}
+    cx.fillStyle=mau;cx.fillText(t,px,py)}
+  CHU=[];
 }
 let TOI=null;
 const khungToi=(w,h)=>{if(!TOI||TOI.width!==w||TOI.height!==h){TOI=document.createElement('canvas');TOI.width=w;TOI.height=h}return TOI};
