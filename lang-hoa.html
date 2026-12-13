@@ -26,6 +26,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 #loi{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(640px,calc(100vw - 20px));padding:12px 16px 12px;display:none}
 #loi.mo{display:block}
+#loi.mo~#thanh{display:none!important}
 #loi b{display:block;color:var(--man)}
 #loi .chon{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:flex-end}
 #goiy{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:4px 12px;font-size:14px;display:none}
@@ -308,12 +309,12 @@ const THICH={bin:'huongduong',batu:'oaihuong',khoa:'hong',hanh:'camchuong',lam:'
 const moi=()=>({day:1,money:30,seed:'huongduong',hat:{hoami:4,huongduong:4},thay:{},bst:{},bstQua:0,scene:'lang',px:7.5*T,py:8.5*T,huong:0,mo:1,o:{},
   stock:Object.fromEntries(Object.keys(HOA).map(f=>[f,f==='huongduong'?[3,3,3]:[]])),thoi:'nang',mai:troi(),mua:{},am:{sfx:true,nhac:false},
   orders:[],donNho:[],kh:Object.fromEntries(IDS.map(i=>[i,{next:KHACH[i].mo,res:[]}])),done:false,
-  gio:0,qua:{},ca:{},cauHom:0,tcThu:{},doAn:{},anHom:{},nuoi:[],vuotHom:{},trai:false,vat:[],thucAnTrai:0,sp:{},tn:{day:0,mua:{}},tin:'Chào buổi sáng! Ben đang đứng gần hồ, hình như có chuyện muốn nhờ. Lại gần rồi bấm E (hoặc nút A).'});
+  gio:0,daXem:{},qua:{},ca:{},cauHom:0,tcThu:{},doAn:{},anHom:{},nuoi:[],vuotHom:{},trai:false,vat:[],thucAnTrai:0,sp:{},tn:{day:0,mua:{}},tin:'Chào buổi sáng! Ben đang đứng gần hồ, hình như có chuyện muốn nhờ. Lại gần rồi bấm E (hoặc nút A).'});
 let S;
 try{S=JSON.parse(localStorage.langhoa)}catch{}
 const coLuu=!!S;
 if(!S)S=moi();
-S.gio??=0;S.donNho??=[];S.tc??={};S.noiHom??={};S.tangHom??={};S.qua??={};S.ca??={};S.cauHom??=0;S.tcThu??={};S.doAn??={};S.anHom??={};S.nuoi??=[];S.vuotHom??={};S.hat??={hoami:4,huongduong:4};S.thay??={};S.gioi??='nam';S.ao??='thuong';S.coAo??={thuong:1};S.vo??=null;S.ngayCuoi??=null;for(const f in HOA)S.stock[f]??=[];for(const i of IDS)S.kh[i]??={next:KHACH[i].mo,res:[]};
+S.gio??=0;S.daXem??={};S.donNho??=[];S.tc??={};S.noiHom??={};S.tangHom??={};S.qua??={};S.ca??={};S.cauHom??=0;S.tcThu??={};S.doAn??={};S.anHom??={};S.nuoi??=[];S.vuotHom??={};S.hat??={hoami:4,huongduong:4};S.thay??={};S.gioi??='nam';S.ao??='thuong';S.coAo??={thuong:1};S.vo??=null;S.ngayCuoi??=null;for(const f in HOA)S.stock[f]??=[];for(const i of IDS)S.kh[i]??={next:KHACH[i].mo,res:[]};
 S.bst??=Object.fromEntries(Object.keys(S.thay).map(f=>[f,1]));S.bstQua??=0;S.trai??=false;S.vat??=[];S.thucAnTrai??=0;S.sp??={};S.tn??={day:0,mua:{}};
 const PHUT_THAT=6, PHUT_NGAY=18*60;          // 18 giờ trong game trôi trong 6 phút ngoài đời
 const gioGame=()=>6+S.gio/60;
@@ -752,7 +753,7 @@ const truoc=()=>{const [dx,dy]=HUONG[S.huong];return [Math.floor((S.px+dx*12)/T)
 let gioCu='';
 function troiGio(dt){
   S.gio+=dt*PHUT_NGAY/(PHUT_THAT*60);
-  const c=chuGio();if(c!==gioCu){gioCu=c;$('dongho').innerHTML=`${gioGame()>=18?'🌙':'🕒'} ${c}`;if(S.gio%60<3)luu()}
+  const c=chuGio();if(c!==gioCu){gioCu=c;$('dongho').innerHTML=`${gioGame()>=18?'🌙':'🕒'} ${c}`}
   if(gioGame()>=22&&!S.nhacNgu){S.nhacNgu=1;baoNho('Đã 22 giờ. Về tiệm hoa, lên giường ngủ thôi, nửa đêm là bạn sẽ ngủ gục đó.');am('noi')}
   if(S.gio>=PHUT_NGAY){ngu();S.tin='Khuya quá, bạn ngủ gục, sáng ra đã thấy mình ở tiệm. '+S.tin}
 }
@@ -820,7 +821,7 @@ const rv=i=>RV[i]??=(()=>{let x,y;for(let k=0;k<40;k++){x=(2+Math.random()*12)*T
 function themVat(loai){if(!S.trai||S.vat.length>=MAX_VAT)return false;S.vat.push({loai,ten:THU_TRAI[loai].ten,tc:0,anHom:0,sp:0});return true}
 function diVat(dt){if(S.scene!=='trai')return;S.vat.forEach((v,i)=>langThang(rv(i),dt,'trai',THU_TRAI[v.loai].vt,()=>[(1.3+Math.random()*13.4)*T,(1.6+Math.random()*9)*T]))}
 function vatG(){let b=null,m=26;S.vat.forEach((v,i)=>{const r=rv(i),d=Math.hypot(S.px-r.x,S.py-r.y);if(d<m){m=d;b={loai:'vat',i}}});return b}
-function sangTrai(){S.scene='trai';S.px=1.5*T;S.py=6*T;S.huong=3;veHud()}
+function sangTrai(){S.scene='trai';S.px=1.5*T;S.py=6*T;S.huong=3;veHud();huongDan('trai')}
 function muaDat(){
   noi('Đất sau vườn',`Một mảnh đất trống sau vườn, rộng đủ dựng trại nuôi gà, vịt, bò, heo, cừu (con giống do thương nhân bán). Mua với giá ${GIA_DAT}k nhé?`,[[`Mua đất (${GIA_DAT}k)`,()=>{
     if(S.money<GIA_DAT)return;S.money-=GIA_DAT;S.trai=true;am('xu');veVuonTinh();lamVaCham();veHud();
@@ -902,6 +903,9 @@ function noi(ten,cau,chon=[['Được',dong]]){
   setTimeout(()=>l.querySelector('button:not([disabled])')?.focus(),0);
 }
 function dong(){$('loi').classList.remove('mo');if($('hop').open)$('hop').close();veHud()}
+const HUONG_DAN={lang:{ten:'Làng hoa',cau:'Đi lại: phím mũi tên / WASD (hoặc nút trên màn hình). Tương tác: E, phím cách hoặc nút A. Dấu ! là người cần giúp, 🌸 là đơn đang làm, 🌼 là đơn nhỏ. Thương nhân ghé gần hồ mỗi 3 ngày. Về tiệm hoa, lên giường để ngủ và lưu game.'},vuon:{ten:'Vườn sau nhà',cau:'Chọn hạt ở thanh dưới (hoặc phím 1–9); hạt mua ở Tiệm hạt giống trong làng. Chạm vào ô đất để trồng, tưới, hái; kéo để làm nhiều ô liền. Đi ra cổng dưới để về làng.'},trong:{ten:'Tiệm hoa',cau:'Giường để ngủ (và lưu game). Quầy để xem kho hoa và đơn. Tủ đồ để thay trang phục. Kệ sách là sổ hoa thần bí.'},trai:{ten:'Trại sau vườn',cau:'Mua cỏ khô ở Tiệm đồ dùng. Cho con vật ăn mỗi ngày, hôm sau sẽ có sản phẩm để nhặt rồi bán ở quầy tiệm.'}};
+// Hướng dẫn từng khu: chỉ hiện lần đầu (S.daXem), ep=true thì hiện lại (nút ?)
+const huongDan=(k,ep)=>{if(!ep&&S.daXem[k])return false;S.daXem[k]=1;noi(HUONG_DAN[k].ten,HUONG_DAN[k].cau,[['Đã hiểu',dong]]);return true};
 function baoNho(t){S.tin=t;const g=$('goiy');g.textContent=t;g.style.display='block';baoNho.den=performance.now()+3500;veHud()}
 function nutA(){
   if(AC?.state==='suspended')AC.resume();
@@ -910,7 +914,7 @@ function nutA(){
   if(S.scene==='vuon'){if(ganNhat()?.loai==='cong')return S.trai?sangTrai():muaDat();const [i,j]=truoc();lamO(i,j,null);veHud();return}
   const g=ganNhat();if(!g)return;
   if(g.loai==='vat')return noiVat(g.i);
-  if(g.loai==='vuon'){S.scene='vuon';S.px=9*T;S.py=(VH-1.6)*T;S.huong=1;veHud();noi('Vườn sau nhà',`Chọn hạt ở thanh dưới (hoặc phím 1–9); hạt mua ở Tiệm hạt giống trong làng. Chạm vào ô đất để trồng, tưới, hái; kéo để làm nhiều ô liền. Đi ra cổng dưới để về làng.`,[['Bắt đầu',dong]]);return}
+  if(g.loai==='vuon'){S.scene='vuon';S.px=9*T;S.py=(VH-1.6)*T;S.huong=1;veHud();huongDan('vuon');return}
   if(g.loai==='giuong')return noi('Giường','Mệt rồi à? Ngủ một giấc để sang ngày mới nhé.',[['Đi ngủ, sang ngày mới',ngu],['Chưa buồn ngủ',dong]]);
   if(g.loai==='quay')return quayTiem();
   if(g.loai==='tudo')return moTu();
@@ -1138,7 +1142,7 @@ function nhanNuoi(id){
     noi(t.ten,`${t.ten} dụi đầu vào chân bạn, như muốn nói "về nhà thôi". Từ giờ ${t.ten} là của tiệm hoa rồi!`,[['Tuyệt quá!',dong]])}],['Để sau',()=>noiThu(id)]]);
 }
 function vaoNha(id){
-  if(id==='tiem'){S.scene='trong';S.px=6*T;S.py=(TH-1.5)*T;S.huong=1;if(S.mua.chuong)am('chuong');return veHud()}
+  if(id==='tiem'){S.scene='trong';S.px=6*T;S.py=(TH-1.5)*T;S.huong=1;if(S.mua.chuong)am('chuong');veHud();return huongDan('trong')}
   moShop(id);
 }
 function quayTiem(){
@@ -1150,7 +1154,7 @@ function quayTiem(){
     return noi('Tiệm hoa của bạn',`Kho hoa: ${kho}.<br>Đơn đang nhận: ${dang}.${S.mua.bang?`<br>Bảng phấn: ngày mai ${TROI[S.mai].i} ${TROI[S.mai].ten}.`:''}${ca.length?`<br>Cá: ${ca.map(l=>`${CA[l].ten} ${S.ca[l]}`).join(' · ')}`:''}${sp.length?`<br>Sản phẩm trại: ${sp.map(k=>`${THU_TRAI[k].sp} ${S.sp[k]}`).join(' · ')}`:''}`,[['Được',dong],...(sp.length?[[`Bán sản phẩm trại (${tienSp}k)`,()=>{S.money+=tienSp;S.sp={};am('xu');veHud();quayTiem()}]]:[]),...(ca.length?[[`Bán hết cá (${tienCa}k)`,()=>{S.money+=tienCa;S.ca={};am('xu');veHud();quayTiem()}]]:[])]);
   }
 }
-function ngu(){dong();ngayMoi();S.gio=0;S.nhacNgu=0;am('ngay');S.scene='trong';S.px=2.5*T;S.py=3.8*T;S.huong=0;const m=$('chuyen');m.innerHTML=`<div>Ngày ${S.day}<br><small style="font-size:18px">${TROI[S.thoi].i} ${TROI[S.thoi].ten}</small></div>`;m.classList.remove('chay');void m.offsetWidth;m.classList.add('chay');veHud();setTimeout(()=>noi('Sáng rồi',S.tin),900)}
+function ngu(){dong();ngayMoi();S.gio=0;S.nhacNgu=0;am('ngay');S.scene='trong';S.px=2.5*T;S.py=3.8*T;S.huong=0;const m=$('chuyen');m.innerHTML=`<div>Ngày ${S.day}<br><small style="font-size:18px">${TROI[S.thoi].i} ${TROI[S.thoi].ten}</small></div>`;m.classList.remove('chay');void m.offsetWidth;m.classList.add('chay');veHud();setTimeout(()=>noi('Sáng rồi',S.tin),900);luu()}
 
 // ================= Gói hoa =================
 let G=null;
@@ -1188,7 +1192,7 @@ $('hop').addEventListener('click',e=>{
   const b=e.target.closest('[data-g]');if(!b)return;const {g,v}=b.dataset;
   if(g==='them'||g==='bot'||g==='giay'){if(g==='giay')G.giay=v;else G.bo[v]=(G.bo[v]||0)+(g==='them'?1:-1);veGoi();$('hop').querySelector(`[data-g="${g}"][data-v="${v}"]`)?.focus();return}
   if(g==='giao')return giao();
-  if(g==='gioi'||g==='ao'){S[g==='gioi'?'gioi':'ao']=v;luu();veTu();$('hop').querySelector(`[data-g="${g}"][data-v="${v}"]`)?.focus();return}
+  if(g==='gioi'||g==='ao'){S[g==='gioi'?'gioi':'ao']=v;veTu();$('hop').querySelector(`[data-g="${g}"][data-v="${v}"]`)?.focus();return}
   if(g==='muaAn'){muaAn(v);return moShop(G?.shop,true)}
   if(g==='muaCo'){const n=+b.dataset.n;if(S.money>=n*GIA_CO){S.money-=n*GIA_CO;S.thucAnTrai+=n;am('xu');veHud()}return moShop(G?.shop,true)}
   if(g==='mua'){muaDo(v);return moShop(G?.shop,true)}
@@ -1242,9 +1246,9 @@ function moSo(){
 // ================= HUD =================
 function veHud(){
   $('hud').innerHTML=`<span class="khung">Ngày ${S.day} · ${muaNay().i} ${muaNay().ten} · ${TROI[S.thoi].i} ${TROI[S.thoi].ten}</span><span class="khung">💰 ${S.money}k</span><span class="khung">♥ ${tongTim()}</span>
-   <button class="nut" id="bSo" aria-label="Sổ hoa thần bí">📖</button><button class="nut" id="bSfx">${S.am.sfx?'🔊':'🔇'}</button><button class="nut" id="bNhac">${S.am.nhac?'🎵 bật':'🎵 tắt'}</button>`;
-  $('bSo').onclick=()=>{if(!$('hop').open&&!dangNoi())moSo()};$('bSfx').onclick=()=>{S.am.sfx=!S.am.sfx;veHud()};$('bNhac').onclick=()=>{S.am.nhac=!S.am.nhac;nhac();veHud()};
-  $('thanh').classList.toggle('mo',S.scene==='vuon'&&!dangNoi());veThanh();luu();
+   <button class="nut" id="bSo" aria-label="Sổ hoa thần bí">📖</button><button class="nut" id="bHd" aria-label="Hướng dẫn">?</button><button class="nut" id="bSfx">${S.am.sfx?'🔊':'🔇'}</button><button class="nut" id="bNhac">${S.am.nhac?'🎵 bật':'🎵 tắt'}</button>`;
+  $('bSo').onclick=()=>{if(!$('hop').open&&!dangNoi())moSo()};$('bHd').onclick=()=>huongDan(S.scene in HUONG_DAN?S.scene:'lang',true);$('bSfx').onclick=()=>{S.am.sfx=!S.am.sfx;veHud()};$('bNhac').onclick=()=>{S.am.nhac=!S.am.nhac;nhac();veHud()};
+  $('thanh').classList.toggle('mo',S.scene==='vuon'&&!dangNoi());veThanh();
 }
 function veThanh(){
   if(S.scene!=='vuon')return;
@@ -1435,11 +1439,11 @@ let truocDo=0;
 function vong(t){const dt=Math.min(.05,(t-truocDo)/1000||0);truocDo=t;capNhat(dt);khungHinh();requestAnimationFrame(vong)}
 
 const GHI_CONG='Hình: Sprout Lands của Cup Nooble · Tiny Garden của kathychow · PixelFarm của LushMustache · Ninja Adventure của pixel-boy';
-const loiChao=()=>noi('Làng hoa',S.tin+'<br><small>Đi lại: phím mũi tên / WASD. Tương tác: E hoặc phím cách.</small><br><small style="opacity:.7">'+GHI_CONG+'</small>');
+const loiChao=()=>{noi('Làng hoa',S.tin+(S.daXem.lang?'':'<br><small>Đi lại: phím mũi tên / WASD. Tương tác: E hoặc phím cách.</small>')+'<br><small style="opacity:.7">'+GHI_CONG+'</small>');S.daXem.lang=1};
 // Màn hình chính: Tiếp tục (nếu có bản lưu) / Chơi mới. manHinhChinh.mo chặn Esc đóng hộp.
 function manHinhChinh(){
   const o=$('hop');o.innerHTML=`<div class="hop" style="text-align:center"><div style="font-family:Agbalumo,system-ui;font-size:44px;color:var(--man);font-weight:400;line-height:1.2">Làng hoa</div><p style="margin:6px 0 0">Trồng hoa, nghe chuyện, gói những bó hoa thật đẹp</p>
-    ${coLuu?`<div style="margin-top:18px"><button class="nut chinh" data-g="tieptuc" style="display:block;width:240px;margin:0 auto">Tiếp tục</button><small style="display:block;margin-top:4px">Ngày ${S.day} · ${muaNay().i} ${muaNay().ten} · 💰 ${S.money}k · ♥ ${tongTim()}</small></div>`:''}
+    ${coLuu?`<div style="margin-top:18px"><button class="nut chinh" data-g="tieptuc" style="display:block;width:240px;margin:0 auto">Tiếp tục</button><small style="display:block;margin-top:4px">Ngày ${S.day} · ${muaNay().i} ${muaNay().ten} · 💰 ${S.money}k · ♥ ${tongTim()}<br>(lưu lúc ngủ gần nhất)</small></div>`:''}
     <button class="nut${coLuu?'':' chinh'}" data-g="choimoi" style="display:block;width:240px;margin:12px auto 0">Chơi mới</button>
     <small style="display:block;margin-top:24px;opacity:.6">${GHI_CONG}</small></div>`;
   if(!o.open)o.showModal();manHinhChinh.mo=true;
