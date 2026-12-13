@@ -4,7 +4,8 @@ Game pixel thư giãn: trồng hoa trong vườn, nghe chuyện dân làng và g
 
 - **Chơi:** mở `lang-hoa.html` (hoặc `index.html`) bằng trình duyệt. Không cần cài đặt.
 - **Điều khiển:** phím mũi tên / WASD để đi, E hoặc phím cách để tương tác. Trên điện thoại có nút bấm trên màn hình.
-- **Thời gian:** 1 ngày trong game = 6 phút ngoài đời. Vào tiệm hoa để đi ngủ sang ngày mới.
+- **Thời gian:** 1 ngày trong game = 6 phút ngoài đời. Vào tiệm hoa, lên giường để ngủ sang ngày mới. Mỗi mùa 7 ngày; hoa đúng mùa lớn nhanh hơn.
+- **Làng:** dân làng về nhà sau 20 giờ; đủ thiện cảm (30/60/100) họ tặng quà. Câu cá ở hồ (cần câu ở Tiệm đồ dùng). Cho chó mèo ăn (Tiệm thú cưng) để nhận nuôi. Trang trí trong tiệm hoa bằng đồ ở Tiệm trang trí.
 - `tiem-hoa.html` là bản đầu tiên, giao diện bảng, không có bản đồ.
 
 ## Hình ảnh và ghi công
