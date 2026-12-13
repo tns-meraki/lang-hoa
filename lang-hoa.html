@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Làng hoa</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Agbalumo&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Agbalumo&family=Be+Vietnam+Pro:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--la:#3b2a3f;--giay:#f6ecd4;--vien:#6e4a5c;--man:#c2456a;--xanh:#5f8f4e}
 *{box-sizing:border-box;margin:0}
@@ -362,9 +362,9 @@ function veLangTinh(){
   for(let i=1;i<=6;i++){ve1(g,'rao',1,0,i,10.5)}ve1(g,'rao',0,1,1,11);ve1(g,'rao',0,1,1,12);ve1(g,'rao',3,1,6,11);ve1(g,'rao',3,1,6,12);
   for(let i=2;i<6;i++){g.drawImage(I.hoa,HOA[['hong','huongduong','oaihuong','hoami'][i-2]].cot*T,96,T,32,i*T,11*T-12,T,32)}
   // Bảng "Vườn hoa" lớn cạnh cổng, có hai chân cột
-  {const bx=7*T+1,by=10*T+6,bw=48,bh=21;g.fillStyle='#6e4a5c';g.fillRect(bx+6,by+bh,3,10);g.fillRect(bx+bw-9,by+bh,3,10);g.fillStyle='#8a5a35';g.fillRect(bx+7,by+bh,1,10);g.fillRect(bx+bw-8,by+bh,1,10);
+  {const bx=3*T+4,by=8*T+6,bw=48,bh=21;g.fillStyle='#6e4a5c';g.fillRect(bx+6,by+bh,3,7);g.fillRect(bx+bw-9,by+bh,3,7);g.fillStyle='#8a5a35';g.fillRect(bx+7,by+bh,1,7);g.fillRect(bx+bw-8,by+bh,1,7);
    g.fillStyle='#6e4a5c';g.fillRect(bx-1,by-1,bw+2,bh+2);g.fillStyle='#f3e2b4';g.fillRect(bx,by,bw,bh);g.fillStyle='#fff5d6';g.fillRect(bx,by,bw,1);g.fillStyle='#d9c08a';g.fillRect(bx,by+bh-1,bw,1);
-   BIEN.push(['Vườn hoa',bx+bw/2,by+7,'#3c6b3a',9]);BIEN.push(["← lối vào",bx+bw/2,by+15.5,"#8a5a2e",6])}
+   BIEN.push(['Vườn hoa',bx+bw/2,by+7,'#3c6b3a',9]);BIEN.push(["↓ cổng vào",bx+bw/2,by+15.5,"#8a5a2e",6])}
   // Đồ nhỏ rải trên cỏ: hoa dại, nấm, đá, gốc cây, mầm (vẽ thẳng vào nền, không chắn đường)
   for(const [sx,sy,x,y] of BUI.filter(b=>b[4]==='nho'))g.drawImage(I.vat,sx*T,sy*T,T,T,x,y,T,T);
   NEN.lang=c;
@@ -376,7 +376,7 @@ function raiCanh(){
     if(DUONG[j][i])ban[j][i]=1;
     if(((i+.5)*T-SAN.x)**2+((j+.5)*T-SAN.y)**2<(SAN.r+20)**2)ban[j][i]=1}
   for(const n of NHA)for(let j=n.y-1;j<=n.y+5;j++)for(let i=n.x-1;i<=n.x+n.w;i++)chiem(i,j);
-  for(let j=9;j<=13;j++)for(let i=0;i<=7;i++)chiem(i,j);
+  for(let j=8;j<=13;j++)for(let i=0;i<=7;i++)chiem(i,j);
   for(const id of IDS){const [a,b]=KHACH[id].o;for(let j=b-1;j<=b+1;j++)for(let i=a-1;i<=a+1;i++)chiem(i,j)}
   for(const [x,y,l] of CAY){const [,,w,h]=LOAI_CAY[l];for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)chiem(i,j)}
   let s=42;const r=()=>(s=(s*16807)%2147483647)/2147483647;
@@ -417,6 +417,7 @@ function lamVaCham(){
   for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){const dx=(i+.5)*T-HO.x,dy=(j+.5)*T-HO.y;if(dx*dx+dy*dy<(HO.r-2)**2)l[j][i]=1}
   for(const [x,y,k] of CAY){const [,,w,h]=LOAI_CAY[k];for(let i=x;i<x+w;i++)l[y+h-1][i]=1}
   for(const [,,x,y,loai] of BUI)if(loai==='bui')l[y/T][x/T]=1;
+  for(let i=3;i<=6;i++)l[9][i]=1; // bảng Vườn hoa
   for(let i=1;i<=6;i++)l[10][i]=1;l[11][1]=l[12][1]=l[11][6]=l[12][6]=1;for(let i=2;i<6;i++)l[11][i]=1;
   const v=Array.from({length:VH},()=>Array(VW).fill(0));
   for(let i=0;i<VW;i++){v[0][i]=1;if(i<8||i>9)v[VH-1][i]=1}for(let j=0;j<VH;j++){v[j][0]=v[j][VW-1]=1}
@@ -645,7 +646,7 @@ function khungHinh(){
         const dau=donCua(id)?'🌸':coNhiemVu(id)?'!':'';
         if(dau){const bob=Math.sin(performance.now()/250+a)*1.5;cx.fillStyle='#f6ecd4';cx.fillRect(x-5,y-29+bob,10,10);cx.fillStyle='#6e4a5c';cx.fillRect(x-5,y-29+bob,10,1);cx.fillRect(x-5,y-20+bob,10,1);cx.fillRect(x-5,y-29+bob,1,10);cx.fillRect(x+4,y-29+bob,1,10);
           viet(dau,x,y-23.5+bob,dau==='!'?9:7,'#c2456a')}
-        viet(KHACH[id].ten,x,y+5,5.5,'#3b2a3f','#f6ecd4cc')}});
+        viet(KHACH[id].ten,x,y+5,5,'#3b2a3f','#f6ecd4cc',FONT_TEN)}});
     }
   }else{
     // cây trong vườn
@@ -684,13 +685,14 @@ function khungHinh(){
   if(S.scene==='lang')for(const [t,x,y,m,c] of BIEN)viet(t,x,y,c,m);
   veChu();
 }
-function viet(t,x,y,co,mau='#3b2a3f',vien=null){CHU.push([t,x,y,co,mau,vien])}
+const FONT_BIEN='Agbalumo, system-ui, sans-serif', FONT_TEN='"Be Vietnam Pro", system-ui, sans-serif';
+function viet(t,x,y,co,mau='#3b2a3f',vien=null,font=FONT_BIEN){CHU.push([t,x,y,co,mau,vien,font])}
 function veChu(){
   cx.setTransform(1,0,0,1,0,0);cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';
-  for(const [t,x,y,co,mau,vien] of CHU){
+  for(const [t,x,y,co,mau,vien,font] of CHU){
     const px=Math.round((x-cam.x)*Z),py=Math.round((y-cam.y)*Z);
     if(px<-200||py<-50||px>cv.width+200||py>cv.height+50)continue;
-    cx.font=`${Math.round(co*Z)}px ${'Agbalumo, system-ui, sans-serif'}`;
+    cx.font=`${font===FONT_TEN?700:400} ${Math.round(co*Z)}px ${font}`;
     if(vien){cx.strokeStyle=vien;cx.lineWidth=Math.max(2,Z*1.2);cx.strokeText(t,px,py)}
     cx.fillStyle=mau;cx.fillText(t,px,py)}
   CHU=[];
