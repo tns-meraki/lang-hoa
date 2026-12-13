@@ -34,9 +34,10 @@ def doiMau(cot, hue):  # cắt cột hoa, đổi màu cánh (pixel không phải
     return c
 
 # 3 loài siêu hiếm: cột 9 hồng xanh (từ hồng), 10 sen vàng (từ sen), 11 hoa cầu vồng (từ hoa ly, hue đổi theo ngang)
-moRong = Image.new('RGBA', (hoa.width + 48, hoa.height))
+# cột 12 hướng dương bạc (từ hướng dương), 13 oải hương hoàng hôn (từ oải hương), 14 lan lửa (từ lan tím)
+moRong = Image.new('RGBA', (hoa.width + 96, hoa.height))
 moRong.paste(hoa, (0, 0))
-for i, (cot, hue) in enumerate([(0, 150), (8, 33), (1, lambda x: x * 17)]):
+for i, (cot, hue) in enumerate([(0, 150), (8, 33), (1, lambda x: x * 17), (3, 133), (5, 235), (6, 6)]):
     moRong.paste(doiMau(cot, hue), (hoa.width + i * 16, 0))
 moRong.save(os.path.join(OUT, 'hoa.png'))
 
