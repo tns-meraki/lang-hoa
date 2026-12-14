@@ -51,7 +51,8 @@ for ten, goc in NV.items():
 def hex3(h): return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 MOI = {
     'olive': ('Woman', {'f1c471': '6b4a32', 'd78b4a': '4a3322', 'cf736d': '5f9e4a', '79b8ce': 'b8dc8c', '548789': '3f7a3a'}, {}),
-    'jade': ('Princess', {'3b3643': '1f5f58', '4e484a': '2f8a7a', 'e0394c': '2fb5a0', 'f1c471': '9be0c8', 'a3754e': '1f6f66'}, {}),
+    # jade: đã vẽ tay riêng ở assets/game/nv-jade.png (không ghi đè)
+    # 'jade': ('Princess', {'3b3643': '1f5f58', '4e484a': '2f8a7a', 'e0394c': '2fb5a0', 'f1c471': '9be0c8', 'a3754e': '1f6f66'}, {}),
     'iris': ('Villager4', {'f1c471': '8a5aa8', 'd78b4a': '6a3f86', '8f3e56': 'c0507a', 'e0394c': 'f08aa8'}, {}),
     'marco': ('Noble', {'4e484a': '7a5a3a', '3b3643': '5a3f28', '965340': '3c6fa0', 'f2ad7d': 'e0b070'}, {}),
     'rosie': ('Child', {'4e484a': 'f2eaf1', '5f7160': 'e8a0b0', 'f1c471': '7a4a2e', 'd14b34': 'f06a8a', '2b212a': 'b86a8a'}, {}),
