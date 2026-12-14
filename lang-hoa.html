@@ -965,7 +965,7 @@ function noi(ten,cau,chon=[['Được',dong]]){
 function dong(){$('loi').classList.remove('mo');if($('hop').open)$('hop').close();veHud()}
 const HUONG_DAN={lang:{ten:'Làng hoa',cau:'Đi lại: phím mũi tên / WASD (hoặc nút trên màn hình). Tương tác: E, phím cách hoặc nút A. Dấu ! là người cần giúp, 🌸 là đơn đang làm, 🌼 là đơn nhỏ. Thương nhân ghé gần hồ mỗi 3 ngày. Đơn online gói ở quầy tiệm, shipper Grob tới lấy lúc 15:00–18:00. Về tiệm hoa, lên giường để ngủ và lưu game.'},vuon:{ten:'Vườn sau nhà',cau:'Chọn hạt ở thanh dưới (hoặc phím 1–9); hạt mua ở Tiệm hạt giống trong làng. Chạm vào ô đất để trồng, tưới, hái; kéo để làm nhiều ô liền. Đi ra cổng dưới để về làng. Cổng rào bên phải dẫn sang đất sau vườn (mua 250k) để nuôi gà, bò…'},trong:{ten:'Tiệm hoa',cau:'Giường để ngủ (và lưu game). Quầy để xem kho hoa và đơn. Tủ đồ để thay trang phục. Kệ sách là sổ hoa thần bí.'},trai:{ten:'Trại sau vườn',cau:'Mua cỏ khô ở Tiệm đồ dùng. Cho con vật ăn mỗi ngày, hôm sau sẽ có sản phẩm để nhặt rồi bán ở quầy tiệm.'}};
 // Hướng dẫn từng khu: chỉ hiện lần đầu (S.daXem), ep=true thì hiện lại (nút ?)
-const huongDan=(k,ep)=>{if(!ep&&S.daXem[k])return false;S.daXem[k]=1;noi(HUONG_DAN[k].ten,HUONG_DAN[k].cau+`<br><small style="opacity:.7">${GHI_CONG}</small>`,[['Đã hiểu',dong]]);return true};
+const huongDan=(k,ep)=>{if(!ep&&S.daXem[k])return false;S.daXem[k]=1;noi(HUONG_DAN[k].ten,HUONG_DAN[k].cau,[['Đã hiểu',dong]]);return true};
 function baoNho(t){S.tin=t;const g=$('goiy');g.textContent=t;g.style.display='block';baoNho.den=performance.now()+3500;veHud()}
 function nutA(){
   if(AC?.state==='suspended')AC.resume();
@@ -1271,7 +1271,6 @@ $('hop').addEventListener('click',e=>{
   if(g==='choimoi')return coLuu?xacChoiMoi():choiMoiOk();
   if(g==='choimoiOk')return choiMoiOk();
   if(g==='vemenu')return manHinhChinh();
-  if(g==='ghicong'){$('hop').innerHTML=`<div class="hop" style="text-align:center"><p style="margin:12px 0"><small>${GHI_CONG}</small></p><button class="nut" data-g="vemenu">Quay lại</button></div>`;return}
 });
 function moTu(){veTu();$('hop').showModal()}
 function veTu(){ // tủ đồ: xem trước, chọn giới tính và trang phục
@@ -1511,14 +1510,13 @@ addEventListener('resize',coGian);
 let truocDo=0;
 function vong(t){const dt=Math.min(.05,(t-truocDo)/1000||0);truocDo=t;capNhat(dt);khungHinh();requestAnimationFrame(vong)}
 
-const GHI_CONG='Hình: Sprout Lands của Cup Nooble · Tiny Garden của kathychow · PixelFarm của LushMustache · Ninja Adventure của pixel-boy';
 const loiChao=()=>{noi('Làng hoa',S.tin+(S.daXem.lang?'':'<br><small>Đi lại: phím mũi tên / WASD. Tương tác: E hoặc phím cách.</small>')+'');S.daXem.lang=1};
 // Màn hình chính: Tiếp tục (nếu có bản lưu) / Chơi mới. manHinhChinh.mo chặn Esc đóng hộp.
 function manHinhChinh(){
   const o=$('hop');o.innerHTML=`<div class="hop" style="text-align:center"><div style="font-family:Agbalumo,system-ui;font-size:44px;color:var(--man);font-weight:400;line-height:1.2">Làng hoa</div><p style="margin:6px 0 0">Trồng hoa, nghe chuyện, gói những bó hoa thật đẹp</p>
     ${coLuu?`<div style="margin-top:18px"><button class="nut chinh" data-g="tieptuc" style="display:block;width:240px;margin:0 auto">Tiếp tục</button><small style="display:block;margin-top:4px">Ngày ${S.day} · ${muaNay().i} ${muaNay().ten} · 💰 ${S.money}k · ♥ ${tongTim()}<br>(lưu lúc ngủ gần nhất)</small></div>`:''}
     <button class="nut${coLuu?'':' chinh'}" data-g="choimoi" style="display:block;width:240px;margin:12px auto 0">Chơi mới</button>
-    <small style="display:block;margin-top:24px;opacity:.6">Tác giả game: meraki</small><br><button data-g="ghicong" style="font-size:12px;opacity:.7;text-decoration:underline;margin-top:2px">Ghi công hình ảnh</button></div>`;
+    <small style="display:block;margin-top:24px;opacity:.6">Tác giả game: meraki</small></div>`;
   if(!o.open)o.showModal();manHinhChinh.mo=true;
 }
 function xacChoiMoi(){$('hop').innerHTML=`<div class="hop" style="text-align:center"><p style="margin:12px 0">Bắt đầu lại từ ngày 1? Tiến trình đang có (Ngày ${S.day}, ${S.money}k) sẽ mất.</p><div style="display:flex;gap:10px;justify-content:center;margin-top:14px"><button class="nut chinh" data-g="choimoiOk">Chơi mới</button><button class="nut" data-g="vemenu">Quay lại</button></div></div>`}
