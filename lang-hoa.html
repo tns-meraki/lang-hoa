@@ -2,15 +2,15 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Làng hoa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Agbalumo&family=Be+Vietnam+Pro:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--la:#3b2a3f;--giay:#f6ecd4;--vien:#6e4a5c;--man:#c2456a;--xanh:#5f8f4e}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;overflow:hidden;background:#2b2633}
+html,body{height:100%;overflow:hidden;background:#2b2633;touch-action:manipulation}
 body{font:500 15px/1.5 system-ui,"Segoe UI",sans-serif;color:var(--la);touch-action:none;user-select:none}
-canvas#man{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixelated}
+canvas#man{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixelated;touch-action:none}
 button{font:inherit;font-weight:700;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -31,7 +31,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #loi .chon{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:flex-end}
 #goiy{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:4px 12px;font-size:14px;display:none}
 
-#thanh{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:none;gap:6px;padding:8px;max-width:calc(100vw - 16px);overflow-x:auto}
+#thanh{position:fixed;top:60px;left:8px;bottom:auto;transform:none;display:none;gap:6px;padding:8px;max-width:calc(100vw - 16px);overflow-x:auto}
 #thanh.mo{display:flex}
 #thanh button{width:60px;height:68px;border-radius:8px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:13px;font-weight:800;line-height:1}
 @media(max-width:620px){#thanh button{width:44px;height:56px;font-size:11px}}
@@ -41,7 +41,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #dpad{position:fixed;left:14px;bottom:14px;width:150px;height:150px;display:none}
 #dpad button{position:absolute;width:50px;height:50px;border-radius:10px;background:#f6ecd4cc;border:3px solid var(--vien);font-size:20px}
 #nutA{position:fixed;right:18px;bottom:30px;width:70px;height:70px;border-radius:50%;display:none;background:#c2456add;color:#fff;border:3px solid var(--vien);font-size:20px}
-@media (pointer:coarse){#dpad,#nutA{display:block}#loi,#thanh{bottom:170px}#goiy{bottom:180px}}
+@media (pointer:coarse){#dpad,#nutA{display:block}#loi{bottom:170px}#goiy{bottom:180px}}
 
 dialog{border:3px solid var(--vien);border-radius:10px;padding:0;margin:auto;width:min(760px,calc(100vw - 20px));max-height:calc(100dvh - 20px);color:inherit;background:var(--giay);box-shadow:0 5px 0 #0006}
 dialog::backdrop{background:#1d1626b0}
@@ -302,20 +302,20 @@ const PET=Object.fromEntries(Object.entries(THU).map(([id,t])=>[id,{x:(t.o[0]+.5
 // Nhà của mỗi dân làng: nhà gần chỗ gốc nhất (trừ tiệm hoa); [x,y điểm ảnh ô cửa, id nhà]
 const NHA_CUA=Object.fromEntries(IDS.map(id=>{const [a,b]=KHACH[id].o;let t=null,m=1e9;for(const n of NHA){if(n.id==='tiem'||KHACH[id].tiem&&n.id!==KHACH[id].tiem)continue;const [c,d]=cua(n),k=Math.hypot(c-a,d-b);if(k<m){m=k;t=[(c+.5)*T,(d+1.4)*T,n.id]}}return [id,t]}));
 const trongNha=id=>IDS.filter(i=>i!==S.vo&&NV[i].oNha&&NHA_CUA[i][2]===id);
-// Hoa yêu thích (+8 thiện cảm khi tặng); hoa trong chuyện của họ (+4); hoa khác (+1)
+// Tặng hoa: siêu hiếm +12; hoa yêu thích +10; hoa trong chuyện của họ +7; hoa khác +5
 const THICH={bin:'huongduong',batu:'oaihuong',khoa:'hong',hanh:'camchuong',lam:'hoami',mai:'camtucau',chuba:'tulip',diem:'sen',rosie:'hoami',theo:'oaihuong',finn:'sen',olive:'tulip',marco:'huongduong',iris:'maudon',jade:'camchuong'};
 
 // ================= Trạng thái =================
 const moi=()=>({day:1,money:30,seed:'huongduong',hat:{hoami:4,huongduong:4},thay:{},bst:{},bstQua:0,scene:'lang',px:7.5*T,py:8.5*T,huong:0,mo:1,o:{},
   stock:Object.fromEntries(Object.keys(HOA).map(f=>[f,f==='huongduong'?[3,3,3]:[]])),thoi:'nang',mai:troi(),mua:{},am:{sfx:true,nhac:false},
-  orders:[],donNho:[],kh:Object.fromEntries(IDS.map(i=>[i,{next:KHACH[i].mo,res:[]}])),done:false,
+  orders:[],donNho:[],online:[],kh:Object.fromEntries(IDS.map(i=>[i,{next:KHACH[i].mo,res:[]}])),done:false,
   gio:0,daXem:{},qua:{},ca:{},cauHom:0,tcThu:{},doAn:{},anHom:{},nuoi:[],vuotHom:{},trai:false,vat:[],thucAnTrai:0,sp:{},tn:{day:0,mua:{}},tin:'Chào buổi sáng! Ben đang đứng gần hồ, hình như có chuyện muốn nhờ. Lại gần rồi bấm E (hoặc nút A).'});
 let S;
 try{S=JSON.parse(localStorage.langhoa)}catch{}
 const coLuu=!!S;
 if(!S)S=moi();
-S.gio??=0;S.daXem??={};S.donNho??=[];S.tc??={};S.noiHom??={};S.tangHom??={};S.qua??={};S.ca??={};S.cauHom??=0;S.tcThu??={};S.doAn??={};S.anHom??={};S.nuoi??=[];S.vuotHom??={};S.hat??={hoami:4,huongduong:4};S.thay??={};S.gioi??='nam';S.ao??='thuong';S.coAo??={thuong:1};S.vo??=null;S.ngayCuoi??=null;for(const f in HOA)S.stock[f]??=[];for(const i of IDS)S.kh[i]??={next:KHACH[i].mo,res:[]};
-S.bst??=Object.fromEntries(Object.keys(S.thay).map(f=>[f,1]));S.bstQua??=0;S.trai??=false;S.vat??=[];S.thucAnTrai??=0;S.sp??={};S.tn??={day:0,mua:{}};
+S.gio??=0;S.daXem??={};S.donNho??=[];S.tc??={};S.noiHom??={};S.tangHom??={};S.qua??={};S.ca??={};S.cauHom??=0;S.tcThu??={};S.doAn??={};S.anHom??={};S.nuoi??=[];S.oNha??={};S.vuotHom??={};S.hat??={hoami:4,huongduong:4};S.thay??={};S.gioi??='nam';S.ao??='thuong';S.coAo??={thuong:1};S.vo??=null;S.ngayCuoi??=null;for(const f in HOA)S.stock[f]??=[];for(const i of IDS)S.kh[i]??={next:KHACH[i].mo,res:[]};
+S.online??=[];S.bst??=Object.fromEntries(Object.keys(S.thay).map(f=>[f,1]));S.bstQua??=0;S.trai??=false;S.vat??=[];S.thucAnTrai??=0;S.sp??={};S.tn??={day:0,mua:{}};
 const PHUT_THAT=6, PHUT_NGAY=18*60;          // 18 giờ trong game trôi trong 6 phút ngoài đời
 const gioGame=()=>6+S.gio/60;
 if(gioGame()>=20)for(const id of IDS)NV[id].oNha=true; // mở game lúc khuya: dân làng đã ở trong nhà
@@ -340,14 +340,38 @@ const DON_NHO=[
 ];
 const donNho=id=>S.donNho.find(o=>o.id===id);
 function taoDonNho(){
-  if(S.donNho.length>=2||Math.random()<.5)return '';
-  const ds=IDS.filter(i=>(KHACH[i].tiem||KHACH[i].chuyen.length&&S.kh[i].res.length>=2)&&!donCua(i)&&!donNho(i)&&!NV[i].oNha);if(!ds.length)return '';
+  const ten=[];for(let k=S.day>10&&Math.random()<.5?2:1;k>0;k--){const t=taoDonNho1();if(t)ten.push(t)}
+  return ten.length?`${ten.join(' và ')} nhờ bạn gói một bó nhỏ.`:'';
+}
+function taoDonNho1(){ // 80%, tối đa 3 đơn mở; ai không có đơn truyện mở và chưa có nhiệm vụ truyện mới đều có thể nhờ
+  if(S.donNho.length>=3||Math.random()<.2)return '';
+  const ds=IDS.filter(i=>!donCua(i)&&!coNhiemVu(i)&&!donNho(i)&&!NV[i].oNha);if(!ds.length)return '';
   const id=ds[Math.random()*ds.length|0],co=DON_NHO.filter(m=>m.hop.includes(THICH[id])),m=co.length&&Math.random()<.6?co[Math.random()*co.length|0]:DON_NHO[Math.random()*DON_NHO.length|0],ai=KHACH[IDS.filter(i=>i!==id)[Math.random()*(IDS.length-1)|0]].ten,t=s=>s?.replaceAll('{ai}',ai);
   S.donNho.push({id,...m,v:t(m.v),tot:t(m.tot),duoc:t(m.duoc),te:t(m.te),han:S.day+2});
-  return `${KHACH[id].ten} nhờ bạn gói một bó nhỏ.`;
+  return KHACH[id].ten;
 }
-const donHien=()=>G.nho||chuong(G.id);
-const chuong=id=>KHACH[id].chuyen[S.kh[id].res.length];
+// Đơn online (S.online): {ma,ten,v,hop,n,tien (đã nhân ngân sách),x:1,giay?,goi:null|{bo,giay,tim,tien}}; hết hạn cuối ngày
+const nganSach=c=>c.x?c.tien:Math.round(c.tien*Math.min(3,1+(S.day-1)*.04)/5)*5;
+const MAU_ONL=[
+ {v:'Bó mừng sinh nhật mẹ, tông hồng.',hop:['camchuong','hong'],n:3,tien:90,giay:'hong'},
+ {v:'Gói giùm bó nhẹ nhẹ đi thăm bạn ốm, đừng nồng quá.',hop:['oaihuong','hoami'],n:3,tien:75,giay:'nau'},
+ {v:'Chúc mừng bạn mới nhận việc, cần vui vui, tươi tươi.',hop:['huongduong','tulip'],n:4,tien:85},
+ {v:'Xin lỗi người yêu vụ quên kỷ niệm. Gói giúp mình bó thật chân thành.',hop:['hoami','hong'],n:3,tien:100,giay:'hong'},
+ {v:'Hoa bàn thờ ngày giỗ, nhẹ nhàng thanh nhã thôi.',hop:['oaihuong','hoami','camtucau'],n:3,tien:80,giay:'nau'},
+ {v:'Tặng cô giáo cũ nhân ngày họp lớp, hoa dịu dàng.',hop:['camchuong','hoami'],n:3,tien:80,giay:'hong'},
+ {v:'Cắm bàn làm việc cho sáng mắt, màu vàng cam là đẹp.',hop:['huongduong','tulip'],n:4,tien:70,giay:'trang'},
+ {v:'Mừng nhà mới của đồng nghiệp, ấm cúng một chút.',hop:['tulip','huongduong','camchuong'],n:4,tien:95},
+ {v:'Bó hoa cầu hôn, chủ yếu hoa hồng, giấy hồng nha.',hop:['hong'],n:4,tien:130,giay:'hong'},
+ {v:'Tặng bà ngoại, hoa thơm nhẹ, màu tím dịu.',hop:['oaihuong','maudon'],n:3,tien:100,giay:'nau'}];
+const HO_ONL=['chị','anh','cô','bác','em'],TEN_ONL=['Lan','Hùng','Mai','Tâm','Phúc','Nga','Bình','Thảo','Quân','Linh'];
+function taoDonOnline(){
+  if(S.day<3)return '';
+  const r=Math.random,n=Math.min(3,1+(r()<Math.min(.7,S.day*.03)?1:0)+(r()<Math.min(.5,(S.day-8)*.03)?1:0));
+  for(let k=0;k<n;k++){const m=MAU_ONL[r()*MAU_ONL.length|0];
+    S.online.push({ma:'G'+String(S.day%10)+(k+1)+(r()*90+10|0),ten:`Khách online · ${HO_ONL[r()*5|0]} ${TEN_ONL[r()*10|0]}`,...m,tien:nganSach(m),x:1,goi:null})}
+  return `Có ${n} đơn online mới (xem ở quầy tiệm).`;
+}
+const donHien=()=>G.onl||G.nho||chuong(G.id);const chuong=id=>KHACH[id].chuyen[S.kh[id].res.length];
 const loiKhach=id=>{const c=chuong(id);if(!c)return '';return c.b&&S.kh[id].res[0]<2?c.b:c.v};
 const daNo=p=>p&&p.age>=HOA[p.f].ngay;
 const tongTim=()=>IDS.flatMap(i=>S.kh[i].res).reduce((a,b)=>a+b,0);
@@ -377,6 +401,7 @@ function ngayMoi(){
   for(const id in THU)if(!S.nuoi.includes(id)&&!THU[id].la){const [a,b]=THU[id].o;Object.assign(PET[id],{x:(a+.5)*T,y:(b+.9)*T,tx:null,cho:Math.random()*3,pose:0})}
   const nhanh=S.thoi==='gat'?2:1;
   const mua0=muaNay(); // mùa của ngày vừa qua
+  const tinGrob=grobDi();GROB.pha=0; // đơn online hôm qua: đã gói thì shipper lấy, chưa gói thì hủy
   S.day++;
   for(const v of S.vat){const t=THU_TRAI[v.loai];if(v.anHom&&(t.ck===1||S.day%2===0))v.sp=Math.max(v.sp||0,v.tc>=60?2:1);v.anHom=0;v.vv=0} // hôm qua được cho ăn thì có sản phẩm (sp 2 = loại tốt, gấp đôi)
   let heo=0;const nay=[];
@@ -395,6 +420,7 @@ function ngayMoi(){
   if(tre.length)tin.push(tre.map(i=>KHACH[i].ten).join(', ')+' đợi không được, đành tự đi mua chỗ khác.');
   const treN=S.donNho.filter(o=>o.han<S.day);if(treN.length){S.donNho=S.donNho.filter(o=>o.han>=S.day);treN.forEach(o=>themTc(o.id,-2));tin.push(treN.map(o=>KHACH[o.id].ten).join(', ')+' đã tự mua hoa chỗ khác.')}
   const dn=taoDonNho();if(dn)tin.push(dn);
+  if(tinGrob)tin.push(tinGrob);const don_onl=taoDonOnline();if(don_onl)tin.push(don_onl);
   const moiNguoi=IDS.filter(coNhiemVu);if(moiNguoi.length)tin.push(`Có người trong làng đang cần bạn (dấu ! trên đầu).`);
   if(S.money<HOA.hoami.hat&&!Object.keys(S.o).length&&!Object.values(S.stock).some(a=>a.length)&&!Object.values(S.hat).some(n=>n>0)){S.money+=20;tin.push('Cô hàng xóm cho bạn mượn 20k mua hạt giống.')}
   if(S.vo&&Math.random()<.5){const f=THICH[S.vo],t=KHACH[S.vo].ten;if(Math.random()<.5){S.stock[f].push(tuoiLau());tin.push(`${t} dậy sớm, cắm sẵn một bông ${HOA[f].ten.toLowerCase()} tươi ở quầy cho bạn.`)}else{S.money+=15;tin.push(`${t} dậy sớm bán giúp vài món lặt vặt, để lại 15k trên quầy.`)}}
@@ -441,7 +467,7 @@ const SL='assets/sproutlands/Sprout Lands - Sprites - Basic pack/';
 const SRC={co:SL+'Tilesets/Grass.png',dat:SL+'Tilesets/Tilled_Dirt.png',tuong:SL+'Tilesets/Wooden_House_Walls_Tilset.png',mai:SL+'Tilesets/Wooden_House_Roof_Tilset.png',
   nha:SL+'Tilesets/Wooden House.png',vat:SL+'Objects/Basic_Grass_Biom_things.png',rao:SL+'Tilesets/Fences.png',nuoc:SL+'Tilesets/Water.png',noi:SL+'Objects/Basic_Furniture.png',
   ban:'assets/game/nv-ban.png',banNu:'assets/game/nv-ban-nu.png',hoa:'assets/game/hoa.png',meo:'assets/tinygarden/character_walking_side.png',gaSp:SL+'Characters/Free Chicken Sprites.png',boSp:SL+'Characters/Free Cow Sprites.png',chuongGa:SL+'Objects/Free_Chicken_House.png',
-  'nv-thuongnhan':'assets/game/nv-thuongnhan.png',
+  'nv-thuongnhan':'assets/game/nv-thuongnhan.png','nv-grob':'assets/game/nv-grob.png',
   ...Object.fromEntries(IDS.map(i=>['nv-'+i,`assets/game/nv-${i}.png`]))};
 const I={};
 // Trang phục người chơi: a = áo (nam: áo sơ mi, nữ: không dùng), q = quần (nữ: váy); mũ vẽ sau sprite. gia = giá thương nhân bán (0 = không bán)
@@ -737,6 +763,9 @@ function huongDi(){
 }
 // Chạm/bấm chuột trong vườn để làm việc; kéo để làm nhiều ô liền.
 let keo=null;
+document.addEventListener('gesturestart',e=>e.preventDefault()); // iOS: bấm đúp/bóp phóng to
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+let chamCuoi=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-chamCuoi<350&&!e.target.closest('button,input,textarea,select'))e.preventDefault();chamCuoi=t},{passive:false});
 cv.addEventListener('pointerdown',e=>{
   if(AC?.state==='suspended')AC.resume();
   if(S.scene!=='vuon'||dangNoi())return;
@@ -757,8 +786,37 @@ function troiGio(dt){
   if(gioGame()>=22&&!S.nhacNgu){S.nhacNgu=1;baoNho('Đã 22 giờ. Về tiệm hoa, lên giường ngủ thôi, nửa đêm là bạn sẽ ngủ gục đó.');am('noi')}
   if(S.gio>=PHUT_NGAY){ngu();S.tin='Khuya quá, bạn ngủ gục, sáng ra đã thấy mình ở tiệm. '+S.tin}
 }
+// Shipper hãng Grob (không lưu vị trí): pha 0 chưa tới, 1 ở làng (15:00-18:00 nếu có đơn online), 2 đã đi
+const GROB={ten:'Shipper hãng Grob',x:0,y:0,huong:3,buoc:0,pha:0,ket:0,dTruoc:1e9,dich:[0,0]};
+function grobNhan(){ // giao mọi đơn đã gói: trả [tiền, số đơn]; 3 tim +10k, 1 tim -20%
+  const ds=S.online.filter(o=>o.goi),t=ds.reduce((a,o)=>a+(o.goi.tim===3?o.goi.tien+10:o.goi.tim===1?Math.round(o.goi.tien*.8):o.goi.tien),0);
+  S.money+=t;S.online=S.online.filter(o=>!o.goi);return [t,ds.length];
+}
+function grobDi(){ // hết giờ: lấy đơn đã gói, hủy đơn chưa gói
+  const huy=S.online.filter(o=>!o.goi).length,[t,n]=grobNhan();S.online=[];GROB.pha=2;
+  return n||huy?`Shipper Grob đã đi.${n?` Lấy ${n} đơn online, +${t}k.`:''}${huy?` ${huy} đơn chưa gói bị hủy.`:''}`:'';
+}
+function diemGrob(){const [a,b]=cua(NHA[0]);return [[a+1.5,b+1.8],[a-.5,b+1.8],[a+1.5,b+2.8],[a+.5,b+2.8]].map(([i,j])=>[i*T,j*T]).find(([x,y])=>!cung('lang',x-4,y-3)&&!cung('lang',x+4,y-3)&&!cung('lang',x,y))||[(a+.5)*T,(b+2.8)*T]}
+function diGrob(dt){
+  const h=gioGame(),n=GROB;
+  if(h>=18){if(S.online.length){const t=grobDi();if(t){baoNho(t);veHud()}}if(n.pha===1)n.pha=2;return}
+  if(h<15||n.pha===2||!S.online.length&&n.pha!==1)return;
+  if(n.pha===0){Object.assign(n,{pha:1,x:.5*T,y:13.9*T,huong:3,buoc:0,ket:0,dTruoc:1e9,dich:diemGrob()})}
+  const [tx,ty]=n.dich,dx=tx-n.x,dy=ty-n.y,d=Math.hypot(dx,dy);
+  if(d<2){n.buoc=0;n.huong=0;return}
+  const v=30*dt,ok=(x,y)=>!cung('lang',x-4,y-3)&&!cung('lang',x+4,y-3)&&!cung('lang',x,y);
+  let nx=n.x+dx/d*v,ny=n.y+dy/d*v;
+  if(!ok(nx,ny)){nx=ok(n.x+Math.sign(dx)*v,n.y)?n.x+Math.sign(dx)*v:n.x;ny=ok(n.x,n.y+Math.sign(dy)*v)?n.y+Math.sign(dy)*v:n.y}
+  n.ket=d>=n.dTruoc-.05?n.ket+dt:0;n.dTruoc=d;if(n.ket>3){n.x=tx;n.y=ty;return} // kẹt quá 3 giây thì dịch chuyển tới nơi
+  n.huong=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0);n.buoc+=dt*6;n.x=nx;n.y=ny;
+}
+function noiGrob(){
+  const co=S.online.filter(o=>o.goi).length,ten=GROB.ten+' 🛵';
+  if(!co)return noi(ten,'Chưa có đơn nào gói xong hả? Tôi chờ tới 6 giờ chiều nha.');
+  noi(ten,`Grob đây! Hàng nhẹ tay nha, khách đang chờ. Tiệm có ${co} đơn đã gói.`,[['Giao hàng',()=>{const [t,n]=grobNhan();if(!S.online.length)GROB.pha=2;am('xu');veHud();noi(ten,`Nhận ${n} đơn, trả tiệm ${t}k. Chúc tiệm đắt khách nha!`)}],['Để sau',dong]]);
+}
 function diNV(dt){
-  diVo(dt);
+  diVo(dt);diGrob(dt);
   if(S.vo){const n=NV[S.vo];if(voTrong())n.oNha=true;else if(n.oNha&&gioGame()<20){const [a,b]=KHACH[S.vo].o;Object.assign(n,{x:(a+.5)*T,y:(b+.9)*T,tx:null,ty:null,cho:1,oNha:false,ket:0,dTruoc:null})}}
   if(S.scene!=='lang')return;
   for(const id of IDS){const n=NV[id],[a,b]=KHACH[id].o;
@@ -803,10 +861,11 @@ function diThu(dt){
       if(Math.hypot(S.px-p.x,S.py-p.y)<22){p.buoc=0;p.pose=0;p.huong=S.px>p.x?1:0;return}
       return langThang(p,dt,'lang',dem?14:30,()=>[(a+.5+Math.random()*8-4)*T,(b+.9+Math.random()*8-4)*T]);
     }
+    if(S.oNha[id]&&sc!=='trong'){p.sc=null;return} // thú ở nhà: chỉ hiện trong tiệm
     if(p.sc!==sc){p.sc=sc;p.tx=null;p.cho=0;
       if(sc==='trong'){for(let i=0;i<20;i++){p.x=(2+Math.random()*8)*T;p.y=(3.2+Math.random()*4.3)*T;if(!chong(sc,p.x,p.y))break}}else{p.x=S.px;p.y=S.py}}
     if(sc==='trong')return langThang(p,dt,sc,30,()=>S.mua.oNem&&Math.random()<.4?[NEM.x,NEM.y]:S.mua.bong&&Math.random()<.3?[(7.5+Math.random()*1.6-.8)*T,(7.2+Math.random()*.4)*T]:[(1.5+Math.random()*9)*T,(3.2+Math.random()*4.3)*T]);
-    const L=n?PET[S.nuoi[n-1]]:{x:S.px,y:S.py},dx=L.x-p.x,dy=L.y-p.y,d=Math.hypot(dx,dy);
+    const fol=S.nuoi.filter(i=>!S.oNha[i]),j=fol.indexOf(id),L=j?PET[fol[j-1]]:{x:S.px,y:S.py},dx=L.x-p.x,dy=L.y-p.y,d=Math.hypot(dx,dy);
     p.pose=0;
     if(d>90){p.x=L.x;p.y=L.y;return}
     if(d<=14){p.buoc=0;return}
@@ -881,6 +940,7 @@ function ganNhat(){ // thứ có thể tương tác trước mặt hoặc ngay c
   if(S.scene!=='lang')return null;
   const [fi,fj]=truoc();
   for(const id of IDS){const n=NV[id];if(n.oNha)continue;if((Math.floor(n.x/T)===fi&&Math.floor((n.y-4)/T)===fj)||Math.hypot(S.px-n.x,S.py-n.y)<20)return {loai:'khach',id}}
+  if(GROB.pha===1&&Math.hypot(S.px-GROB.x,S.py-GROB.y)<24)return {loai:'grob'};
   if(coThuongNhan()&&Math.hypot(S.px-TN.x,S.py-TN.y)<24)return {loai:'tn'};
   const th=thuG(false);if(th)return th;
   for(const n of NHA){const [a,b]=cua(n);if(fi===a&&fj===b){if(n.ten)return {loai:'nha',id:n.id};if(trongNha(n.id).length)return {loai:'nhadan',id:n.id}}}
@@ -891,7 +951,7 @@ function ganNhat(){ // thứ có thể tương tác trước mặt hoặc ngay c
 function goiY(){
   if(performance.now()<(baoNho.den||0))return; // đang hiện thông báo ngắn
   const g=ganNhat(),el=$('goiy');
-  const ten=g?.loai==='cong'?(S.trai?'Sang trại':'Mua đất sau vườn'):g?.loai==='vat'?`Chăm ${S.vat[g.i].ten}`:g?.loai==='khach'?`Nói chuyện với ${KHACH[g.id].ten}`:g?.loai==='tn'?`Nói chuyện với ${TN.ten}`:g?.loai==='thu'?`Vuốt ve ${THU[g.id].ten}`:g?.loai==='nha'?`Vào ${NHA.find(n=>n.id===g.id).ten.toLowerCase()}`:g?.loai==='nhadan'?'Gõ cửa':g?.loai==='vuon'?'Vào vườn':g?.loai==='ho'?(S.mua.can?'Câu cá':'Ngắm hồ'):g?.loai==='giuong'?'Đi ngủ':g?.loai==='quay'?'Quầy tiệm':g?.loai==='tudo'?'Mở tủ đồ':g?.loai==='bst'?'Xem sổ hoa':'';
+  const ten=g?.loai==='cong'?(S.trai?'Sang trại':'Mua đất sau vườn'):g?.loai==='vat'?`Chăm ${S.vat[g.i].ten}`:g?.loai==='khach'?`Nói chuyện với ${KHACH[g.id].ten}`:g?.loai==='tn'?`Nói chuyện với ${TN.ten}`:g?.loai==='grob'?'Giao hàng cho Grob':g?.loai==='thu'?`Vuốt ve ${THU[g.id].ten}`:g?.loai==='nha'?`Vào ${NHA.find(n=>n.id===g.id).ten.toLowerCase()}`:g?.loai==='nhadan'?'Gõ cửa':g?.loai==='vuon'?'Vào vườn':g?.loai==='ho'?(S.mua.can?'Câu cá':'Ngắm hồ'):g?.loai==='giuong'?'Đi ngủ':g?.loai==='quay'?'Quầy tiệm':g?.loai==='tudo'?'Mở tủ đồ':g?.loai==='bst'?'Xem sổ hoa':'';
   el.style.display=ten&&!dangNoi()&&!$('hop').open?'block':'none';el.textContent=ten?`E · ${ten}`:'';
 }
 
@@ -903,9 +963,9 @@ function noi(ten,cau,chon=[['Được',dong]]){
   setTimeout(()=>l.querySelector('button:not([disabled])')?.focus(),0);
 }
 function dong(){$('loi').classList.remove('mo');if($('hop').open)$('hop').close();veHud()}
-const HUONG_DAN={lang:{ten:'Làng hoa',cau:'Đi lại: phím mũi tên / WASD (hoặc nút trên màn hình). Tương tác: E, phím cách hoặc nút A. Dấu ! là người cần giúp, 🌸 là đơn đang làm, 🌼 là đơn nhỏ. Thương nhân ghé gần hồ mỗi 3 ngày. Về tiệm hoa, lên giường để ngủ và lưu game.'},vuon:{ten:'Vườn sau nhà',cau:'Chọn hạt ở thanh dưới (hoặc phím 1–9); hạt mua ở Tiệm hạt giống trong làng. Chạm vào ô đất để trồng, tưới, hái; kéo để làm nhiều ô liền. Đi ra cổng dưới để về làng.'},trong:{ten:'Tiệm hoa',cau:'Giường để ngủ (và lưu game). Quầy để xem kho hoa và đơn. Tủ đồ để thay trang phục. Kệ sách là sổ hoa thần bí.'},trai:{ten:'Trại sau vườn',cau:'Mua cỏ khô ở Tiệm đồ dùng. Cho con vật ăn mỗi ngày, hôm sau sẽ có sản phẩm để nhặt rồi bán ở quầy tiệm.'}};
+const HUONG_DAN={lang:{ten:'Làng hoa',cau:'Đi lại: phím mũi tên / WASD (hoặc nút trên màn hình). Tương tác: E, phím cách hoặc nút A. Dấu ! là người cần giúp, 🌸 là đơn đang làm, 🌼 là đơn nhỏ. Thương nhân ghé gần hồ mỗi 3 ngày. Đơn online gói ở quầy tiệm, shipper Grob tới lấy lúc 15:00–18:00. Về tiệm hoa, lên giường để ngủ và lưu game.'},vuon:{ten:'Vườn sau nhà',cau:'Chọn hạt ở thanh dưới (hoặc phím 1–9); hạt mua ở Tiệm hạt giống trong làng. Chạm vào ô đất để trồng, tưới, hái; kéo để làm nhiều ô liền. Đi ra cổng dưới để về làng. Cổng rào bên phải dẫn sang đất sau vườn (mua 250k) để nuôi gà, bò…'},trong:{ten:'Tiệm hoa',cau:'Giường để ngủ (và lưu game). Quầy để xem kho hoa và đơn. Tủ đồ để thay trang phục. Kệ sách là sổ hoa thần bí.'},trai:{ten:'Trại sau vườn',cau:'Mua cỏ khô ở Tiệm đồ dùng. Cho con vật ăn mỗi ngày, hôm sau sẽ có sản phẩm để nhặt rồi bán ở quầy tiệm.'}};
 // Hướng dẫn từng khu: chỉ hiện lần đầu (S.daXem), ep=true thì hiện lại (nút ?)
-const huongDan=(k,ep)=>{if(!ep&&S.daXem[k])return false;S.daXem[k]=1;noi(HUONG_DAN[k].ten,HUONG_DAN[k].cau,[['Đã hiểu',dong]]);return true};
+const huongDan=(k,ep)=>{if(!ep&&S.daXem[k])return false;S.daXem[k]=1;noi(HUONG_DAN[k].ten,HUONG_DAN[k].cau+`<br><small style="opacity:.7">${GHI_CONG}</small>`,[['Đã hiểu',dong]]);return true};
 function baoNho(t){S.tin=t;const g=$('goiy');g.textContent=t;g.style.display='block';baoNho.den=performance.now()+3500;veHud()}
 function nutA(){
   if(AC?.state==='suspended')AC.resume();
@@ -924,6 +984,7 @@ function nutA(){
   if(g.loai==='nha')return vaoNha(g.id);
   if(g.loai==='khach')return noiKhach(g.id);
   if(g.loai==='tn')return noiTn();
+  if(g.loai==='grob')return noiGrob();
   if(g.loai==='thu')return noiThu(g.id);
 }
 // ---- Câu cá: cau = trạng thái tạm (không lưu) {pha:0 chờ|1 cắn, v:vị trí vạch 0..1, z:đầu vùng xanh, tm, raf}
@@ -961,7 +1022,7 @@ function tangHoa(id){
   if(!co.length)return noi(KHACH[id].ten,'Bạn chưa có bông nào trong kho. Vào vườn hái rồi ghé tôi nha.');
   noi(KHACH[id].ten+' '+timTc(id),'Bạn muốn tặng bông nào?',[...co.map(f=>[`${HOA[f].ten} (${S.stock[f].length})`,()=>{
     S.stock[f].sort((a,b)=>a-b).shift();S.tangHom[id]=1;
-    const yeu=THICH[id]===f,hop=!yeu&&KHACH[id].chuyen.some(c=>c.hop.includes(f)),d=HOA[f].sieu?10:yeu?8:hop?4:1;themTc(id,d);am(yeu?'tim':'xu',3);
+    const yeu=THICH[id]===f,hop=!yeu&&KHACH[id].chuyen.some(c=>c.hop.includes(f)),d=HOA[f].sieu?12:yeu?10:hop?7:5;themTc(id,d);am(yeu?'tim':'xu',3);
     noi(KHACH[id].ten+' '+timTc(id),(yeu?`Trời ơi, ${HOA[f].ten.toLowerCase()}! Đây là loài tôi thích nhất đó.`:hop?'Đẹp quá, cảm ơn bạn nhiều nha.':'Ồ, cảm ơn nha.')+`<br><small>Thiện cảm +${d}</small>`)}]),['Thôi',dong]]);
 }
 function quaTang(id){
@@ -1034,7 +1095,7 @@ function diVo(dt){
 }
 // Chủ tiệm: không có chuyện nhờ gói hoa; chào, xem hàng, tặng hoa, ngỏ lời như dân làng. k = bản KHACH đã gắn tên + tim
 const CAU_CHU={
- hat:['Hạt giống mới về nè. Gieo hôm nay, vài hôm sau là có hoa.','Đất tốt thì hạt nào cũng nở. Mà nhớ tưới nữa, hạt không biết tự uống nước đâu.','Hạt hiếm tôi để ngăn trên. Bạn muốn xem thử không?'],
+ hat:['Hạt giống mới về nè. Gieo hôm nay, vài hôm sau là có hoa.','Đất tốt thì hạt nào cũng nở. Mà nhớ tưới nữa, hạt không biết tự uống nước đâu.','Hạt hiếm tôi để ngăn trên. Bạn muốn xem thử không?','Đất sau vườn bên phải còn trống đó. Có đất rồi nuôi gà nuôi bò cũng được.'],
  dung:['Cần câu, bình tưới, tủ mát, món nào tôi cũng thử rồi mới dám bán.','Đồ tốt thì dùng lâu. Mua một lần, dùng cả mùa, đừng ngại.','Hôm nay trời đẹp, hợp để ra hồ câu cá. Bạn có cần câu chưa?'],
  tri:['Một chậu cây nhỏ cũng đủ làm cửa tiệm bớt trống. Bạn thử xem.','Đèn lồng giấy đẹp nhất là lúc chạng vạng. Bạn treo chưa?','Trang trí cũng như gói hoa: không cần nhiều, chỉ cần hợp.'],
  nha3:['Tụi nhỏ ở đây ngoan lắm, chỉ cần có người chịu ngồi xuống vuốt ve.','Chó thì mê xương, mèo thì mê cá. Mèo nói là không mê thì đừng tin.','Nuôi thú không khó, khó là nhớ giờ cho ăn. Có tụi nó, tiệm bạn sẽ không bao giờ vắng.']};
@@ -1051,14 +1112,14 @@ function noiKhach(id,sauQua){
   if(!sauQua&&m<3&&(S.tc[id]||0)>=MOC[m])return quaTang(id);
   const k={...KHACH[id],ten:KHACH[id].ten+(id===S.vo?' 💍':'')+' '+timTc(id)},don=donCua(id);
   const dn=donNho(id);
-  if(dn){const co=Object.values(S.stock).reduce((a,x)=>a+x.length,0),d=dn.han-S.day;return noi(k.ten,`${dn.v}<br><small>Cần ít nhất ${dn.n} bông, tối đa ${dn.tien}k. ${d?`Còn ${d} ngày.`:'Hôm nay là hạn cuối.'}${co<dn.n?` Bạn đang có ${co} bông, vào vườn trồng thêm nhé.`:''}</small>`,[...(co>=dn.n?[['Gói hoa',()=>{dong();moGoi(id,dn)}]]:[]),...(KHACH[id].tiem?[['Xem hàng',()=>{dong();moShop(KHACH[id].tiem)}]]:[]),['Để sau',dong]])}
+  if(dn){const co=Object.values(S.stock).reduce((a,x)=>a+x.length,0),d=dn.han-S.day;return noi(k.ten,`${dn.v}<br><small>Cần ít nhất ${dn.n} bông, tối đa ${nganSach(dn)}k. ${d?`Còn ${d} ngày.`:'Hôm nay là hạn cuối.'}${co<dn.n?` Bạn đang có ${co} bông, vào vườn trồng thêm nhé.`:''}</small>`,[...(co>=dn.n?[['Gói hoa',()=>{dong();moGoi(id,dn)}]]:[]),...(KHACH[id].tiem?[['Xem hàng',()=>{dong();moShop(KHACH[id].tiem)}]]:[]),['Để sau',dong]])}
   if(KHACH[id].tiem)return noiChuTiem(id,k);
   if(don){
     const c=chuong(id),co=Object.values(S.stock).reduce((a,x)=>a+x.length,0),d=don.han-S.day;
-    if(co<c.n)return noi(k.ten,`${loiKhach(id)}<br><small>Cần ít nhất ${c.n} bông, tối đa ${c.tien}k. ${d?`Còn ${d} ngày.`:'Hôm nay là hạn cuối.'} Bạn đang có ${co} bông, vào vườn trồng thêm nhé.</small>`);
-    return noi(k.ten,`${loiKhach(id)}<br><small>Cần ít nhất ${c.n} bông, tối đa ${c.tien}k.</small>`,[['Gói hoa',()=>{dong();moGoi(id)}],['Để sau',dong]]);
+    if(co<c.n)return noi(k.ten,`${loiKhach(id)}<br><small>Cần ít nhất ${c.n} bông, tối đa ${nganSach(c)}k. ${d?`Còn ${d} ngày.`:'Hôm nay là hạn cuối.'} Bạn đang có ${co} bông, vào vườn trồng thêm nhé.</small>`);
+    return noi(k.ten,`${loiKhach(id)}<br><small>Cần ít nhất ${c.n} bông, tối đa ${nganSach(c)}k.</small>`,[['Gói hoa',()=>{dong();moGoi(id)}],['Để sau',dong]]);
   }
-  if(coNhiemVu(id)){const c=chuong(id);return noi(k.ten,loiKhach(id)+`<br><small>Ít nhất ${c.n} bông, tối đa ${c.tien}k, đợi được ${HAN} ngày.</small>`,[['Nhận lời',()=>{S.orders.push({id,han:S.day+HAN});am('xu');noi(k.ten,'Cảm ơn nhiều nha. Có hoa rồi thì ghé tôi.')}],['Để sau',dong]])}
+  if(coNhiemVu(id)){const c=chuong(id);return noi(k.ten,loiKhach(id)+`<br><small>Ít nhất ${c.n} bông, tối đa ${nganSach(c)}k, đợi được ${HAN} ngày.</small>`,[['Nhận lời',()=>{S.orders.push({id,han:S.day+HAN});am('xu');noi(k.ten,'Cảm ơn nhiều nha. Có hoa rồi thì ghé tôi.')}],['Để sau',dong]])}
   const r=S.kh[id].res;
   const tc=S.tc[id]||0,vo=id===S.vo,coThe=tc>=100&&m>=3&&!S.vo&&!KHONG_CUOI.includes(id),coHong=S.stock.hong.length>0;
   noi(k.ten,(vo?CAU_VO[Math.random()*CAU_VO.length|0](KHACH[id].ten):r.length===2?(r[1]>=3?'Nhờ tiệm mà năm nay tôi có nhiều chuyện để nhớ.':'Hôm nào rảnh ghé tôi uống miếng nước nghen.'):r.length?'Mấy bữa nữa chắc tôi còn phải nhờ tiệm đó.':'Chào nha. Trời hôm nay đẹp ghê.')
@@ -1118,8 +1179,13 @@ function noiThu(id,cau){
   const t=THU[id],nu=S.nuoi.includes(id);
   let them='';if(!S.vuotHom[id]){S.vuotHom[id]=1;themTcThu(id,1);them='<br><small>Thiện cảm +1</small>'}
   const tc=S.tcThu[id]||0,ds=CAU_THU[t.loai];
-  noi(t.ten+' '+timThu(id),(cau??ds[Math.random()*ds.length|0](t.ten))+them+`<br><small>${nu?'Đã theo bạn về tiệm hoa.':`Thiện cảm ${tc}/80 để nhận nuôi`}</small>`,
-    [['Cho ăn',()=>choAn(id)],...(!nu&&tc>=80?[['Nhận nuôi',()=>nhanNuoi(id)]]:[]),['Thôi',dong]]);
+  noi(t.ten+' '+timThu(id),(cau??ds[Math.random()*ds.length|0](t.ten))+them+`<br><small>${nu?(S.oNha[id]?'Đang ở nhà, chờ bạn ghé tiệm.':'Đã theo bạn về tiệm hoa.'):`Thiện cảm ${tc}/80 để nhận nuôi`}</small>`,
+    [['Cho ăn',()=>choAn(id)],...(!nu&&tc>=80?[['Nhận nuôi',()=>nhanNuoi(id)]]:[]),...(nu?[[S.oNha[id]?'Đi theo mình':'Ở nhà nhé',()=>doiONha(id)]]:[]),['Thôi',dong]]);
+}
+function doiONha(id){
+  const t=THU[id];
+  if(S.oNha[id]){delete S.oNha[id];return noiThu(id,`${t.ten} vẫy đuôi, lon ton theo bạn.`)}
+  S.oNha[id]=1;noiThu(id,`${t.ten} chạy về tiệm hoa, nằm chờ bạn.`);
 }
 function choAn(id){
   const t=THU[id],tim=timThu(id);
@@ -1151,7 +1217,7 @@ function quayTiem(){
     const dang=[...S.orders.map(o=>`${KHACH[o.id].ten} (còn ${o.han-S.day} ngày)`),...S.donNho.map(o=>`${KHACH[o.id].ten} (đơn nhỏ, còn ${o.han-S.day} ngày)`)].join(', ')||'chưa có';
     const ca=Object.keys(CA).filter(l=>S.ca[l]>0),tienCa=ca.reduce((a,l)=>a+S.ca[l]*CA[l].gia,0);
     const sp=Object.keys(THU_TRAI).filter(k=>S.sp[k]>0),tienSp=sp.reduce((a,k)=>a+S.sp[k]*THU_TRAI[k].gia,0);
-    return noi('Tiệm hoa của bạn',`Kho hoa: ${kho}.<br>Đơn đang nhận: ${dang}.${S.mua.bang?`<br>Bảng phấn: ngày mai ${TROI[S.mai].i} ${TROI[S.mai].ten}.`:''}${ca.length?`<br>Cá: ${ca.map(l=>`${CA[l].ten} ${S.ca[l]}`).join(' · ')}`:''}${sp.length?`<br>Sản phẩm trại: ${sp.map(k=>`${THU_TRAI[k].sp} ${S.sp[k]}`).join(' · ')}`:''}`,[['Được',dong],...(sp.length?[[`Bán sản phẩm trại (${tienSp}k)`,()=>{S.money+=tienSp;S.sp={};am('xu');veHud();quayTiem()}]]:[]),...(ca.length?[[`Bán hết cá (${tienCa}k)`,()=>{S.money+=tienCa;S.ca={};am('xu');veHud();quayTiem()}]]:[])]);
+    return noi('Tiệm hoa của bạn',`Kho hoa: ${kho}.<br>Đơn đang nhận: ${dang}.${S.online.length?`<br>Đơn online (shipper Grob lấy lúc 15:00 - 18:00): ${S.online.map(o=>`${o.ma} ${o.ten.replace('Khách online · ','')} ${o.goi?'✓ đã gói':`chưa gói, ${o.n}+ bông, tối đa ${o.tien}k`}`).join('; ')}.`:''}${S.mua.bang?`<br>Bảng phấn: ngày mai ${TROI[S.mai].i} ${TROI[S.mai].ten}.`:''}${ca.length?`<br>Cá: ${ca.map(l=>`${CA[l].ten} ${S.ca[l]}`).join(' · ')}`:''}${sp.length?`<br>Sản phẩm trại: ${sp.map(k=>`${THU_TRAI[k].sp} ${S.sp[k]}`).join(' · ')}`:''}`,[['Được',dong],...S.online.filter(o=>!o.goi).map(o=>[`Gói đơn ${o.ma}`,()=>{dong();moGoi(null,null,o)}]),...(sp.length?[[`Bán sản phẩm trại (${tienSp}k)`,()=>{S.money+=tienSp;S.sp={};am('xu');veHud();quayTiem()}]]:[]),...(ca.length?[[`Bán hết cá (${tienCa}k)`,()=>{S.money+=tienCa;S.ca={};am('xu');veHud();quayTiem()}]]:[])]);
   }
 }
 function ngu(){dong();ngayMoi();S.gio=0;S.nhacNgu=0;am('ngay');S.scene='trong';S.px=2.5*T;S.py=3.8*T;S.huong=0;const m=$('chuyen');m.innerHTML=`<div>Ngày ${S.day}<br><small style="font-size:18px">${TROI[S.thoi].i} ${TROI[S.thoi].ten}</small></div>`;m.classList.remove('chay');void m.offsetWidth;m.classList.add('chay');veHud();setTimeout(()=>noi('Sáng rồi',S.tin),900);luu()}
@@ -1161,7 +1227,7 @@ let G=null;
 const tongGia=()=>Object.entries(G.bo).reduce((a,[f,n])=>a+n*HOA[f].gia,0);
 const soBong=()=>Object.values(G.bo).reduce((a,b)=>a+b,0);
 const anhHoa=(f,px=32)=>`<span class="sp" style="width:${px}px;height:${px}px;background-size:${15*px}px ${8*px}px;background-position:-${HOA[f].cot*px}px -${px}px"></span>`;
-function moGoi(id,nho){G={id,bo:{},giay:'nau',nho};veGoi();$('hop').showModal()}
+function moGoi(id,nho,onl){G={id,bo:{},giay:'nau',nho,onl};veGoi();$('hop').showModal()}
 function veBo(cvs,bo,giay){
   cvs.width=64;cvs.height=72;const g=cvs.getContext('2d');g.imageSmoothingEnabled=false;const w=GIAY[giay];
   g.fillStyle=w.d;g.beginPath();g.moveTo(32,70);g.lineTo(6,26);g.lineTo(58,26);g.fill();
@@ -1173,16 +1239,17 @@ function veBo(cvs,bo,giay){
 }
 function veGoi(){
   const c=donHien(),t=tongGia(),n=soBong();
-  const thieu=n<c.n?`Cần thêm ${c.n-n} bông`:t>c.tien?`Vượt ${t-c.tien}k so với túi tiền của khách`:'';
-  $('hop').innerHTML=`<div class="hop goi"><canvas id="bo"></canvas><div><p class="ke"><b>${KHACH[G.id].ten}:</b> ${G.nho?c.v:loiKhach(G.id)}</p>
+  const ns=nganSach(c),thieu=n<c.n?`Cần thêm ${c.n-n} bông`:t>ns?`Vượt ${t-ns}k so với túi tiền của khách`:'';
+  $('hop').innerHTML=`<div class="hop goi"><canvas id="bo"></canvas><div><p class="ke"><b>${G.onl?G.onl.ten:KHACH[G.id].ten}:</b> ${G.nho||G.onl?c.v:loiKhach(G.id)}</p>
    ${hoaCo().map(f=>{const h=HOA[f],k=G.bo[f]||0,co=S.stock[f].length,sap=S.stock[f].filter(d=>d<=1).length;return `<div class="dong" style="${co?'':'opacity:.5'}">${anhHoa(f)}<div>${h.ten}, ${h.gia}k<small>${h.y}<br>còn ${co-k} bông${sap?` · <em>${sap} sắp héo</em>`:''}</small></div><div class="dem"><button data-g="bot" data-v="${f}" aria-label="Bớt ${h.ten}" ${k?'':'disabled'}>−</button><b>${k}</b><button data-g="them" data-v="${f}" aria-label="Thêm ${h.ten}" ${k<co&&n<9?'':'disabled'}>+</button></div></div>`}).join('')}
    <div class="giay">${Object.entries(GIAY).map(([g,x])=>`<button data-g="giay" data-v="${g}" aria-pressed="${g===G.giay}"><i style="display:inline-block;width:12px;height:12px;background:${x.c};border:1px solid #0004;margin-right:6px"></i>${x.ten}</button>`).join('')}</div>
-   <div class="cuoi"><div><b>${t}k</b> / ${c.tien}k<br><small>${thieu||'Sẵn sàng giao'}</small></div><div><button class="nut" data-g="dong">Để sau</button> <button class="nut chinh" data-g="giao" ${thieu?'disabled':''}>Giao hoa</button></div></div></div></div>`;
+   <div class="cuoi"><div><b>${t}k</b> / ${ns}k<br><small>${thieu||'Sẵn sàng giao'}</small></div><div><button class="nut" data-g="dong">Để sau</button> <button class="nut chinh" data-g="giao" ${thieu?'disabled':''}>Giao hoa</button></div></div></div></div>`;
   veBo($('bo'),G.bo,G.giay);
 }
 function giao(){
-  const {id,bo,giay,nho}=G,c=donHien(),tim=cham(c,bo,giay),t=tongGia(),th=thuong(c,bo,tim),them=th.reduce((a,x)=>a+x[1],0);
+  const {id,bo,giay,nho,onl}=G,c=donHien(),tim=cham(c,bo,giay),t=tongGia(),th=thuong(c,bo,tim),them=th.reduce((a,x)=>a+x[1],0);
   for(const f in bo)S.stock[f].sort((a,b)=>a-b).splice(0,bo[f]);
+  if(onl){onl.goi={bo:{...bo},giay,tim,tien:t};am('tim',tim);veHud();$('hop').innerHTML=`<div class="hop goi kq"><canvas id="bo"></canvas><div><h2>${onl.ten}</h2><p>Đã gói xong, chờ shipper Grob tới lấy.</p><p><button class="nut chinh" data-g="dong">Được</button></p></div></div>`;return veBo($('bo'),bo,giay)}
   S.money+=t+them;const cau=tim===3?c.tot:tim===2?c.duoc:c.te;
   if(nho){themTc(id,tim*3);S.donNho=S.donNho.filter(o=>o.id!==id)}else xong(id,tim);
   $('hop').innerHTML=`<div class="hop goi kq"><canvas id="bo"></canvas><div><h2>${KHACH[id].ten}</h2><div class="tim" aria-label="${tim} trên 3 tim">${'♥'.repeat(tim)}${'♡'.repeat(3-tim)}</div><p>${cau}</p><p><b>+${t+them}k</b></p>${th.map(([l,g])=>`<div><small>${l}: +${g}k</small></div>`).join('')}<p><button class="nut chinh" data-g="dong">Hẹn gặp lại</button></p></div></div>`;
@@ -1204,6 +1271,7 @@ $('hop').addEventListener('click',e=>{
   if(g==='choimoi')return coLuu?xacChoiMoi():choiMoiOk();
   if(g==='choimoiOk')return choiMoiOk();
   if(g==='vemenu')return manHinhChinh();
+  if(g==='ghicong'){$('hop').innerHTML=`<div class="hop" style="text-align:center"><p style="margin:12px 0"><small>${GHI_CONG}</small></p><button class="nut" data-g="vemenu">Quay lại</button></div>`;return}
 });
 function moTu(){veTu();$('hop').showModal()}
 function veTu(){ // tủ đồ: xem trước, chọn giới tính và trang phục
@@ -1248,8 +1316,9 @@ function veHud(){
   $('hud').innerHTML=`<span class="khung">Ngày ${S.day} · ${muaNay().i} ${muaNay().ten} · ${TROI[S.thoi].i} ${TROI[S.thoi].ten}</span><span class="khung">💰 ${S.money}k</span><span class="khung">♥ ${tongTim()}</span>
    <button class="nut" id="bSo" aria-label="Sổ hoa thần bí">📖</button><button class="nut" id="bHd" aria-label="Hướng dẫn">?</button><button class="nut" id="bSfx">${S.am.sfx?'🔊':'🔇'}</button><button class="nut" id="bNhac">${S.am.nhac?'🎵 bật':'🎵 tắt'}</button>`;
   $('bSo').onclick=()=>{if(!$('hop').open&&!dangNoi())moSo()};$('bHd').onclick=()=>huongDan(S.scene in HUONG_DAN?S.scene:'lang',true);$('bSfx').onclick=()=>{S.am.sfx=!S.am.sfx;veHud()};$('bNhac').onclick=()=>{S.am.nhac=!S.am.nhac;nhac();veHud()};
-  $('thanh').classList.toggle('mo',S.scene==='vuon'&&!dangNoi());veThanh();
+  $('thanh').classList.toggle('mo',S.scene==='vuon'&&!dangNoi());veThanh();$('thanh').style.top=($('hud').getBoundingClientRect().bottom+6)+'px';
 }
+addEventListener('resize',()=>veHud());
 function veThanh(){
   if(S.scene!=='vuon')return;
   const ds=hoaTrong();if(S.hat.thanbi>0||S.seed==='thanbi')ds.push('thanbi');
@@ -1348,6 +1417,9 @@ function khungHinh(){
     for(const [x,y,k] of CAY){const [sx,sy,w,h]=LOAI_CAY[k];vat.push({y:(y+h)*T,v:()=>cx.drawImage(I.vat,sx*T,sy*T,w*T,h*T,x*T,y*T,w*T,h*T)})}
     for(const [sx,sy,x,y,loai] of BUI)if(loai==='bui')vat.push({y:y+T,v:()=>cx.drawImage(I.vat,sx*T,sy*T,T,T,x,y,T,T)});
     if(coThuongNhan())veTraiTn(vat);
+    if(GROB.pha===1){const g=GROB,gan=Math.hypot(S.px-g.x,S.py-g.y)<30,den=Math.hypot(g.dich[0]-g.x,g.dich[1]-g.y)<3;
+      if(den)vat.push({y:g.y-1,v:()=>{const x=Math.round(g.x+16),y=Math.round(g.y),R=(c,a,b,w,h)=>{cx.fillStyle=c;cx.fillRect(x+a,y+b,w,h)};R('#0003',-8,-1,16,2);R('#3b2a3f',-8,-5,4,5);R('#3b2a3f',4,-5,4,5);R('#9a9a9a',-7,-4,2,3);R('#9a9a9a',5,-4,2,3);R('#1fb53a',-5,-9,10,5);R('#12802a',-5,-5,10,1);R('#f6ecd4',-3,-10,5,2);R('#1fb53a',4,-12,2,5);R('#3b2a3f',3,-13,4,1)}});
+      vat.push({y:g.y,v:()=>{const nhin=gan?(Math.abs(S.px-g.x)>Math.abs(S.py-g.y)?(S.px<g.x?2:3):(S.py<g.y?1:0)):g.huong;veNguoi('nv-grob',g.x,g.y,nhin,gan||den?0:Math.floor(g.buoc)%4);viet(g.ten+' 🛵',g.x,g.y+5,5,'#3b2a3f','#f6ecd4cc',FONT_TEN)}})}
     for(const id of IDS){const n=NV[id],x=n.x,y=n.y,a=KHACH[id].o[0];if(n.oNha)continue;
       vat.push({y,v:()=>{const gan=Math.hypot(S.px-x,S.py-y)<30,nhin=gan?(Math.abs(S.px-x)>Math.abs(S.py-y)?(S.px<x?2:3):(S.py<y?1:0)):n.huong;veNguoi('nv-'+id,x,y,nhin,gan?0:Math.floor(n.buoc)%4);
         const dau=donCua(id)?'🌸':coNhiemVu(id)?'!':donNho(id)?'🌼':'';
@@ -1361,6 +1433,7 @@ function khungHinh(){
   }else if(S.scene==='trai'){
     S.vat.forEach((v,i)=>{const r=rv(i);vat.push({y:r.y,v:()=>veVat(v,r)})});
   }else{
+    if(!S.trai){const bx=(VW-3)*T+3,by=5*T+1,bw=26,bh=22;vat.push({y:6*T,v:()=>{cx.fillStyle='#5a3a2e';cx.fillRect(bx+bw/2-1,by+bh,2,5);cx.fillStyle='#b8895a';cx.fillRect(bx,by,bw,bh);cx.fillStyle='#5a3a2e';cx.fillRect(bx,by,bw,1);cx.fillRect(bx,by+bh-1,bw,1);cx.fillRect(bx,by,1,bh);cx.fillRect(bx+bw-1,by,1,bh);viet('Đất bán',bx+bw/2,by+7,5,'#3b2a3f');viet('250k →',bx+bw/2,by+16,5,'#3b2a3f');if(Math.floor(performance.now()/400)%2){const ax=(VW-1)*T-7,ay=6*T+8;cx.fillStyle='#c2456a';cx.fillRect(ax,ay+2,5,2);cx.fillRect(ax+5,ay+1,1,4);cx.fillRect(ax+6,ay+2,1,2)}}})}
     // cây trong vườn
     for(const [k,p] of Object.entries(S.o)){const [i,j]=k.split(',').map(Number),t=p.age/HOA[p.f].ngay,g=p.age<=0?0:t<.5?1:t<1?2:3,[sy,h]=[[32,16],[48,16],[72,24],[96,32]][g];
       if(p.wet){cx.fillStyle='#4a2f2f55';cx.fillRect(i*T+1,j*T+1,T-2,T-2)}
@@ -1439,13 +1512,13 @@ let truocDo=0;
 function vong(t){const dt=Math.min(.05,(t-truocDo)/1000||0);truocDo=t;capNhat(dt);khungHinh();requestAnimationFrame(vong)}
 
 const GHI_CONG='Hình: Sprout Lands của Cup Nooble · Tiny Garden của kathychow · PixelFarm của LushMustache · Ninja Adventure của pixel-boy';
-const loiChao=()=>{noi('Làng hoa',S.tin+(S.daXem.lang?'':'<br><small>Đi lại: phím mũi tên / WASD. Tương tác: E hoặc phím cách.</small>')+'<br><small style="opacity:.7">'+GHI_CONG+'</small>');S.daXem.lang=1};
+const loiChao=()=>{noi('Làng hoa',S.tin+(S.daXem.lang?'':'<br><small>Đi lại: phím mũi tên / WASD. Tương tác: E hoặc phím cách.</small>')+'');S.daXem.lang=1};
 // Màn hình chính: Tiếp tục (nếu có bản lưu) / Chơi mới. manHinhChinh.mo chặn Esc đóng hộp.
 function manHinhChinh(){
   const o=$('hop');o.innerHTML=`<div class="hop" style="text-align:center"><div style="font-family:Agbalumo,system-ui;font-size:44px;color:var(--man);font-weight:400;line-height:1.2">Làng hoa</div><p style="margin:6px 0 0">Trồng hoa, nghe chuyện, gói những bó hoa thật đẹp</p>
     ${coLuu?`<div style="margin-top:18px"><button class="nut chinh" data-g="tieptuc" style="display:block;width:240px;margin:0 auto">Tiếp tục</button><small style="display:block;margin-top:4px">Ngày ${S.day} · ${muaNay().i} ${muaNay().ten} · 💰 ${S.money}k · ♥ ${tongTim()}<br>(lưu lúc ngủ gần nhất)</small></div>`:''}
     <button class="nut${coLuu?'':' chinh'}" data-g="choimoi" style="display:block;width:240px;margin:12px auto 0">Chơi mới</button>
-    <small style="display:block;margin-top:24px;opacity:.6">${GHI_CONG}</small></div>`;
+    <small style="display:block;margin-top:24px;opacity:.6">Tác giả game: meraki</small><br><button data-g="ghicong" style="font-size:12px;opacity:.7;text-decoration:underline;margin-top:2px">Ghi công hình ảnh</button></div>`;
   if(!o.open)o.showModal();manHinhChinh.mo=true;
 }
 function xacChoiMoi(){$('hop').innerHTML=`<div class="hop" style="text-align:center"><p style="margin:12px 0">Bắt đầu lại từ ngày 1? Tiến trình đang có (Ngày ${S.day}, ${S.money}k) sẽ mất.</p><div style="display:flex;gap:10px;justify-content:center;margin-top:14px"><button class="nut chinh" data-g="choimoiOk">Chơi mới</button><button class="nut" data-g="vemenu">Quay lại</button></div></div>`}

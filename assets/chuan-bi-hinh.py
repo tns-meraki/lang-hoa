@@ -59,6 +59,8 @@ MOI = {
     'finn': ('Master', {}, {'f2eaf1': (9, 'f0c040'), '8f3e56': (9, '3f6f8f')}),
     # thương nhân: khăn quấn đầu xanh ngọc, áo choàng cam, viền vàng (khác hẳn mọi dân làng)
     'thuongnhan': ('Villager4', {'f1c471': '1c8a8a', 'd78b4a': '106060', '8f3e56': 'e07b1f', 'e0394c': 'f2c94c', '8d977f': 'c9a24a', 'abc2bc': 'f6ecd4'}, {}),
+    # shipper hãng Grob: mũ bảo hiểm và áo xanh lá rõ
+    'grob': ('Villager4', {'f1c471': '1fb53a', 'd78b4a': '12802a', '8f3e56': '2fcf4a', 'e0394c': 'a6f08a', '8d977f': '0f6a22', 'abc2bc': 'f6ecd4'}, {}),
 }
 for ten, (goc, bang, vung) in MOI.items():
     im = Image.open(os.path.join(G, 'ninja', goc + '.png')).convert('RGBA').crop((0, 0, 64, 64))
