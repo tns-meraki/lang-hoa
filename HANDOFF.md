@@ -70,16 +70,17 @@ Game viết lại bằng Phaser 4.3. Trang chủ (`index.html`) chuyển thẳng
 - **Ghi công hình** nằm ở màn hình chính và cuối hộp Hướng dẫn. Không xóa (Sprout Lands bắt buộc).
 - **Chưa làm:** chưa thử trên điện thoại thật.
 
-## Việc nhỏ còn dở (làm cái nào cũng được)
+## Việc nhỏ còn dở (bản `v2/`)
 
-1. **Câu "Khuya quá, bạn ngủ gục…" không được lưu.** Trong `troiGio`, `ngu()` (đã gọi `luu()`) chạy trước khi câu này được nối vào `S.tin`. Sửa để câu đó có trong bản lưu.
-2. **Chủ tiệm có đơn nhỏ thì mất nút "Tặng hoa" và "Ngỏ lời"** trong lần nói chuyện đó, vì hộp đơn nhỏ thay cho `noiChuTiem`. Thêm lại hai nút này.
-3. **Người chơi đi xuyên qua shipper Grob và vật nuôi trong trại.** Hàm `ok` trong `capNhat` chỉ chặn dân làng. Cân nhắc chặn thêm (không bắt buộc).
-4. **Thú cưng và vật nuôi hơi nhỏ** (chó mèo khoảng 12–14px). Có thể vẽ to hơn trong `veThu`.
-5. **Thanh hạt trên điện thoại** (giờ đặt ngay dưới HUD) có thể che hàng rào trên cùng của vườn. Thử ở viewport 375×812 rồi chỉnh nếu cần.
-6. **Chống phóng to trên iOS** (meta viewport, chặn `gesturestart`/`dblclick`/chạm đúp) chưa thử trên iPhone thật.
-7. **Biển "Đất bán 250k"** trong vườn (vẽ động trong `khungHinh`, nhánh vườn, khi `!S.trai`) mới kiểm qua code, chưa xem trên màn hình. Kiểm vị trí, xem có đè cây không.
-8. **Hướng dẫn (`HUONG_DAN`)** chưa nói về câu cá, thú cưng, đám cưới. Có thể thêm vài câu ngắn.
-9. **Khi bấm "Ở nhà nhé" ngoài trời**, thú biến mất ngay tại chỗ. Có thể cho nó chạy ra khỏi màn hình trước khi biến mất.
+1. Thử trên điện thoại thật: độ mượt, kéo để đi, nút A, chống phóng to trên iPhone.
+2. Mr. Liam, Uncle Bob, Mrs. Diana chưa có tên Việt (người dùng chưa chọn). Chỉ đổi `ten` trong `KHACH` và chữ trong `DO`, giữ mã `lam`, `chuba`, `diem`.
+3. Câu "Khuya quá, bạn ngủ gục…" hiện lúc đó nhưng không có trong bản lưu (`nguDi` trong `canh.js` ghép câu sau khi `ngayMoi` đã lưu).
+4. Dân làng và chủ tiệm đang có đơn nhỏ thì lần nói chuyện đó không có nút "Tặng hoa", "Ngỏ lời" (`noiKhach` trong `dan-lang.js`).
+5. Chó mèo hơi nhỏ so với người.
+6. Bấm "Ở nhà nhé" ngoài trời thì thú biến mất ngay, chưa có cảnh chạy về.
 
-Sau mỗi thay đổi: kiểm cú pháp, mở game qua HTTP, thử đúng tính năng vừa sửa, xem console không có lỗi, rồi commit và push.
+## Cách thử `v2/`
+
+- Chạy `python -m http.server 8766 --bind 127.0.0.1` ở thư mục gốc, mở http://127.0.0.1:8766/v2/ (tải lại không cache sau khi sửa module).
+- Khung trình duyệt bị ẩn thì game chạy rất chậm. Khi thử tự động: `game.loop.stop()` rồi tự gọi `game.loop.step(t)` với `t` tăng 16 mỗi lần; đọc/đổi trạng thái qua `(await import('/v2/src/trang-thai.js')).S`.
+- Trước khi commit: `node --check` từng module (chép ra đuôi `.mjs`), chạy các file `v2/cong-cu/thu*.mjs`, thử cả cỡ 375×812.
