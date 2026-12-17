@@ -53,6 +53,17 @@ Game pixel thư giãn bằng tiếng Việt: trồng hoa, gói bó hoa theo câu
 
 Các trường trong `S` hiện có: `day money seed scene px py huong mo o stock thoi mai mua am orders kh gio tin tc noiHom tangHom qua hat thay bst bstQua ca cauHom tcThu doAn anHom vuotHom nuoi oNha gioi ao coAo vo ngayCuoi trai vat thucAnTrai sp tn donNho online daXem`.
 
+## Bản thử Phaser (`v2/`)
+
+Đang chuyển game sang Phaser 4.3 (chạy trên web, không cần tải). Bản chính vẫn là `lang-hoa.html`; bản thử ở `/v2/`. Không có bước build: `index.html` nạp `lib/phaser.esm.min.js` qua import map.
+
+- **Đã có:** màn hình chính, làng (đi lại, dân làng, trò chuyện đơn giản), vườn (trồng, tưới, hái, mở đất, hạt thần bí), Tiệm hạt giống, ngủ và lưu, ngày đêm, mùa, thời tiết, cần điều khiển cảm ứng.
+- **Chưa chuyển:** đơn hàng và gói hoa, quà và thiện cảm, 3 cửa hàng còn lại, trong tiệm hoa, trại, thú cưng, câu cá, thương nhân, shipper, đám cưới, tủ đồ, sổ hoa.
+- **Bản lưu:** khóa riêng `langhoa-v2`. Lần đầu chép từ `langhoa`, không bao giờ ghi vào `langhoa`. Giữ nguyên tên trường và mã nhân vật để sau này dùng lại được bản lưu thật.
+- **File:** `src/trang-thai.js` (trạng thái, luật chơi, không dính hình), `src/du-lieu.js` (hoa, dân làng), `src/canh.js` (cảnh nền chung: camera, ánh sáng, thời tiết, điều khiển, tương tác qua mảng `dich`), `src/lang.js`, `src/vuon.js`, `src/giao-dien.js` + `giao-dien.css` (HTML phủ trên canvas), `src/am-thanh.js`, `src/main.js`.
+- **Bản đồ:** `ban-do/lang.tmj`, `vuon.tmj`, mở bằng Tiled. Lớp `va` là ô chặn đường (đang ẩn), lớp `vat` là nhà, cây, hoa, đèn, lớp `diem` là cửa ra vào. Dời nhà thì phải dời cả `diem` và tô lại `va`. Đã sửa tay trong Tiled thì ĐỪNG chạy lại `cong-cu/tao-ban-do.py` vì nó ghi đè.
+- **Tự kiểm luật chơi:** `node v2/cong-cu/thu.mjs`. Thử trong console (chỉ ở localhost): biến `game`.
+
 ## Việc nhỏ còn dở (làm cái nào cũng được)
 
 1. **Câu "Khuya quá, bạn ngủ gục…" không được lưu.** Trong `troiGio`, `ngu()` (đã gọi `luu()`) chạy trước khi câu này được nối vào `S.tin`. Sửa để câu đó có trong bản lưu.

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Làng hoa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Agbalumo&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="giao-dien.css">
+<script type="importmap">{"imports":{"phaser":"./lib/phaser.esm.min.js"}}</script>
+</head>
+<body class="tieude">
+<div id="game"></div>
+<div id="hud" hidden>
+  <div class="khung the"><i class="ic" id="hTroi"></i><div><b><span id="hNgay"></span> · <span id="hGio"></span></b><small id="hMua"></small></div></div>
+  <div class="khung the"><i class="ic" style="--i:0"></i><b id="hTien"></b></div>
+  <span class="gian"></span>
+  <button class="nut vuong" id="bNhac" aria-label="Nhạc nền">♪</button>
+  <button class="nut vuong" id="bLoa" aria-label="Âm thanh"><i class="ic"></i></button>
+</div>
+<div id="thanh" class="khung" hidden role="toolbar" aria-label="Chọn hạt giống"></div>
+<div id="bao" role="status" aria-live="polite"></div>
+<section id="loi" class="khung" hidden role="dialog" aria-labelledby="lTen" aria-describedby="lCau">
+  <div class="mat khung" id="lMat"></div>
+  <div class="noi"><h2 id="lTen"></h2><p id="lCau"></p><div class="chon" id="lChon"></div></div>
+</section>
+<div id="can" hidden><i></i></div>
+<button id="nutA" hidden aria-label="Tương tác">A</button>
+<dialog id="hop" class="khung"></dialog>
+<div id="ngay" aria-hidden="true"></div>
+<main id="dau">
+  <h1>Làng hoa</h1>
+  <p id="dTai">Đang mở cổng làng…</p>
+  <div id="dNut"></div>
+  <small id="dChan">Tác giả game: meraki · <button id="dCong">Ghi công hình ảnh</button></small>
+</main>
+<script type="module" src="src/main.js"></script>
+<noscript>Game cần JavaScript để chạy.</noscript>
+</body>
+</html>
