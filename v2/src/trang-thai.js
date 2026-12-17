@@ -2,7 +2,8 @@
 import {HOA,KHACH,IDS,MUA,NGAY_MOI_MUA,MANH,MANH_GIA,TROI,TI_LE} from './du-lieu.js';
 import {CUOI_NGAY,SANG_NGAY} from './dau-noi.js';
 
-// Bản thử lưu riêng ở 'langhoa-v2'; lần đầu chép tiến trình từ 'langhoa' và không bao giờ ghi vào khóa cũ.
+// Lưu ở 'langhoa-v2'. Tiến trình game cũ ('langhoa', chỉ đọc) được chép sang một lần: khi chưa có bản lưu mới,
+// hoặc bản lưu từ thời chơi thử (chưa có cờ daChuyen) đi chưa xa bằng game cũ.
 const KHOA='langhoa-v2';
 const doc=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 export const gieo=a=>a[Math.random()*a.length|0];
@@ -21,11 +22,12 @@ function nap(d){
   for(const f in HOA)S.stock[f]??=[];
   for(const i of IDS)S.kh[i]??={next:KHACH[i].mo,res:[]};
 }
-const cu=doc(KHOA)??doc('langhoa');
+const v2=doc(KHOA),v1=doc('langhoa');
+const cu=v2&&(v2.daChuyen||!v1||v1.day<=v2.day)?v2:v1??v2;
 export const coLuu=!!cu;
 nap(cu??moi());
 export const choiMoi=()=>{nap(moi());luu()};
-export const luu=()=>{try{localStorage.setItem(KHOA,JSON.stringify(S))}catch{}};
+export const luu=()=>{S.daChuyen=1;try{localStorage.setItem(KHOA,JSON.stringify(S))}catch{}};
 
 export const PHUT_NGAY=18*60,GIAY_NGAY=6*60; // 18 giờ trong game trôi trong 6 phút ngoài đời
 export const gioGame=()=>6+S.gio/60;

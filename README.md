@@ -2,7 +2,7 @@
 
 Game pixel thư giãn: trồng hoa trong vườn, nghe chuyện dân làng và gói những bó hoa hợp với từng câu chuyện.
 
-- **Chơi:** mở `lang-hoa.html` (hoặc `index.html`) bằng trình duyệt. Không cần cài đặt.
+- **Chơi:** https://lang-hoa.vercel.app, không cần tải hay cài đặt. Bản chính nằm ở `v2/` (Phaser); chạy trên máy thì cần mở qua HTTP: `python -m http.server`. `lang-hoa.html` là bản cũ.
 - **Điều khiển:** phím mũi tên / WASD để đi, E hoặc phím cách để tương tác. Trên điện thoại có nút bấm trên màn hình.
 - **Thế giới mở:** không có kết thúc; sổ hoa thần bí (nút 📖 hoặc kệ sách trong tiệm) ghi lại mọi loài hạt thần bí nở ra, có thưởng khi sưu tập đủ.
 - **Thời gian:** 1 ngày trong game = 6 phút ngoài đời. Vào tiệm hoa, lên giường để ngủ sang ngày mới; game chỉ lưu khi ngủ. Nút ? trên cùng mở lại hướng dẫn. Mỗi mùa 3 ngày; hoa đúng mùa lớn nhanh hơn.

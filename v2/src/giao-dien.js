@@ -114,7 +114,7 @@ export function manHinhChinh(vao){
   $('dTai').textContent=coLuu?`Ngày ${S.day} · ${muaNay().ten} · ${S.money}k`:'Trồng hoa, nghe chuyện, gói những bó hoa thật đẹp';
   const bat=moi=>{document.body.classList.remove('tieude');$('hud').hidden=false;choi=true;am('cua');nhac();hud();nutChoi();vao(moi)};
   const nut=(t,f,chinh)=>{const b=document.createElement('button');b.className='nut'+(chinh?' chinh':'');b.textContent=t;b.onclick=f;return b};
-  const menu=()=>$('dNut').replaceChildren(...(coLuu?[nut('Tiếp tục',()=>bat(false),1),nut('Chơi mới',()=>{$('dTai').textContent='Xóa tiến trình của bản thử và chơi từ ngày 1?';$('dNut').replaceChildren(nut('Chơi từ đầu',()=>bat(true),1),nut('Quay lại',()=>manHinhChinh(vao)))})]:[nut('Vào làng',()=>bat(true),1)]));
+  const menu=()=>$('dNut').replaceChildren(...(coLuu?[nut('Tiếp tục',()=>bat(false),1),nut('Chơi mới',()=>{$('dTai').textContent='Xóa tiến trình đang có và chơi từ ngày 1?';$('dNut').replaceChildren(nut('Chơi từ đầu',()=>bat(true),1),nut('Quay lại',()=>manHinhChinh(vao)))})]:[nut('Vào làng',()=>bat(true),1)]));
   menu();
 }
 $('dCong').onclick=()=>{$('dTai').textContent='Hình: Sprout Lands của Cup Nooble · Tiny Garden của kathychow · Ninja Adventure của pixel-boy'};

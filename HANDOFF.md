@@ -2,9 +2,11 @@
 
 Game pixel thư giãn bằng tiếng Việt: trồng hoa, gói bó hoa theo câu chuyện của dân làng, nuôi thú, trang trí nhà. Bản chạy thật: https://lang-hoa.vercel.app
 
+> Bản chính giờ là `v2/` (Phaser), xem mục "Bản Phaser" bên dưới trước. Phần "Chạy và thử", "Phong cách code" và "Bản đồ code" mô tả bản cũ `lang-hoa.html`.
+
 ## Chạy và thử
 
-- Không có bước build. Mọi code nằm trong **một file `lang-hoa.html`** (~1500 dòng: HTML + CSS + một thẻ `<script>`). `index.html` chỉ chuyển hướng sang file đó. `tiem-hoa.html` là bản đầu, giữ nguyên, đừng sửa.
+- Không có bước build. Mọi code nằm trong **một file `lang-hoa.html`** (~1500 dòng: HTML + CSS + một thẻ `<script>`). `index.html` giờ chuyển hướng sang `v2/`. `tiem-hoa.html` là bản đầu, giữ nguyên, đừng sửa.
 - Thử qua HTTP (mở `file://` sẽ không tải được hình và không đổi màu trang phục):
   ```
   python -m http.server 8765 --bind 127.0.0.1
@@ -53,11 +55,11 @@ Game pixel thư giãn bằng tiếng Việt: trồng hoa, gói bó hoa theo câu
 
 Các trường trong `S` hiện có: `day money seed scene px py huong mo o stock thoi mai mua am orders kh gio tin tc noiHom tangHom qua hat thay bst bstQua ca cauHom tcThu doAn anHom vuotHom nuoi oNha gioi ao coAo vo ngayCuoi trai vat thucAnTrai sp tn donNho online daXem`.
 
-## Bản Phaser (`v2/`)
+## Bản Phaser (`v2/`): BẢN CHÍNH
 
-Game viết lại bằng Phaser 4.3, chạy trên web ở `/v2/`, đã có ĐỦ tính năng của `lang-hoa.html`. Tính năng mới nên làm ở đây. Không có bước build: `index.html` nạp `lib/phaser.esm.min.js` qua import map; phải mở qua HTTP.
+Game viết lại bằng Phaser 4.3. Trang chủ (`index.html`) chuyển thẳng vào `/v2/`. Làm tính năng mới ở đây; `lang-hoa.html` chỉ giữ làm bản cũ, các phần khác của tài liệu này mô tả bản cũ đó. Không có bước build: `index.html` nạp `lib/phaser.esm.min.js` qua import map; phải mở qua HTTP.
 
-- **Bản lưu:** khóa riêng `langhoa-v2`. Lần đầu chép từ `langhoa`, không bao giờ ghi vào `langhoa`. Giữ nguyên tên trường và mã (bin, rosie, jade, khungAnh, ro…) vì bản lưu dùng chúng; chỉ đổi `ten` khi muốn đổi tên hiển thị. Chỉ lưu khi ngủ.
+- **Bản lưu:** khóa riêng `langhoa-v2`. Chép một lần từ `langhoa` (khi chưa có bản lưu mới, hoặc bản lưu thời chơi thử chưa có cờ `daChuyen` đi chưa xa bằng), không bao giờ ghi vào `langhoa`. Giữ nguyên tên trường và mã (bin, rosie, jade, khungAnh, ro…) vì bản lưu dùng chúng; chỉ đổi `ten` khi muốn đổi tên hiển thị. Chỉ lưu khi ngủ.
 - **Nền chung:** `src/canh.js` (lớp `Canh`: bản đồ, camera, ánh sáng, thời tiết, điều khiển, `dich` = thứ tương tác được, tiện ích `themChan`, `themDi`, `bongBong`, `themDen`; hàm `langThang`), `src/trang-thai.js` (biến `S`, sang ngày, luật vườn), `src/du-lieu.js` (mọi dữ liệu, có chú thích), `src/giao-dien.js` (`UI.noi` hộp thoại, `UI.hop` hộp lớn, `UI.cuaHang` cửa hàng, HUD), `src/am-thanh.js`.
 - **Điểm nối `src/dau-noi.js`:** mỗi tính năng là một file tự đăng ký vào `PHAN` (dựng và cập nhật trong cảnh), `QUAY` (quầy tiệm), `HANG` (hàng trong 4 tiệm), `CUOI_NGAY`/`SANG_NGAY`. Thêm tính năng = thêm file + một dòng import trong `main.js`.
 - **Cảnh:** `lang.js`, `vuon.js`, `tiem.js` (trong tiệm, quầy, nội thất, trang trí cửa), `trai.js` (trại, cổng mua đất).
@@ -66,7 +68,7 @@ Game viết lại bằng Phaser 4.3, chạy trên web ở `/v2/`, đã có ĐỦ
 - **Hình:** `hinh/`. Script tạo hình: `cong-cu/tao-khung.py` (khung giao diện), `tao-vat-pham.py`, `tao-ca.py`.
 - **Tự kiểm:** `node v2/cong-cu/thu.mjs` và các file `thu-*.mjs` cùng thư mục. Thử trong console (chỉ ở localhost): biến `game`.
 - **Ghi công hình** nằm ở màn hình chính và cuối hộp Hướng dẫn. Không xóa (Sprout Lands bắt buộc).
-- **Chưa làm:** chưa thử trên điện thoại thật; khi người dùng đồng ý thì đổi `index.html` ở gốc trỏ sang `v2/`.
+- **Chưa làm:** chưa thử trên điện thoại thật.
 
 ## Việc nhỏ còn dở (làm cái nào cũng được)
 
