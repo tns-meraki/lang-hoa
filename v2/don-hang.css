@@ -1,0 +1,32 @@
+/* Hộp gói hoa, màn kết quả, lời chúc đám cưới */
+.goi{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:540px){.goi{grid-template-columns:150px 1fr}.goi-xem{position:sticky;top:0}}
+.goi-xem{display:grid;place-items:center;align-self:start;background:#efe0bd;border-radius:6px;padding:6px}
+.goi-xem canvas{width:112px;height:126px;image-rendering:pixelated}
+@media(min-width:540px){.goi-xem canvas{width:136px;height:153px}}
+.goi-cau{display:block;color:var(--chu);line-height:1.4;margin-bottom:4px}
+small.goi-cau{font-size:12px;color:var(--nhat)}
+.goi-dong{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px dashed #3d2a3c26}
+.goi-dong small{display:block;font-size:12px;line-height:1.3;color:var(--nhat)}
+.goi-dong em{font-style:normal;color:var(--hong)}
+.goi-dem{display:flex;align-items:center;gap:6px}
+.goi-dem b{min-width:18px;text-align:center}
+.goi-dem .nut{width:44px;padding:0;font-size:22px;line-height:1}
+.goi-giay{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.goi-giay .nut{min-height:40px;font-size:13px;padding:0 6px}
+.goi-cuoi{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;bottom:-6px;margin-top:8px;padding:6px 0;background:var(--nen)}
+.goi-cuoi small{font-size:12px;color:var(--nhat)}
+.goi-kq h3{margin:0 0 4px;font:400 22px/1.2 Agbalumo,system-ui;color:var(--hong)}
+.goi-kq p{margin:6px 0}
+.goi-kq small{display:block;font-size:12.5px;color:var(--nhat)}
+.goi-mat{display:flex;align-items:center;gap:10px}
+.goi-mat .mat{width:64px;height:64px;flex:none}
+.goi-mat .mat i{width:48px;height:48px;background-size:192px auto}
+.goi-tim{display:flex;gap:2px}
+.goi-tim .ic{width:24px;height:24px;background-size:264px 24px;background-position-x:calc(var(--i)*-24px)}
+.goi-tim .tat{opacity:.25}
+/* đám cưới */
+.chuc{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed #3d2a3c26}
+.chuc .cat{flex:none}
+.chuc small{display:block;font-size:13px;line-height:1.4;color:var(--chu);font-weight:600}
+.chuc b{color:var(--hong)}

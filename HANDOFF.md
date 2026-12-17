@@ -53,16 +53,20 @@ Game pixel thư giãn bằng tiếng Việt: trồng hoa, gói bó hoa theo câu
 
 Các trường trong `S` hiện có: `day money seed scene px py huong mo o stock thoi mai mua am orders kh gio tin tc noiHom tangHom qua hat thay bst bstQua ca cauHom tcThu doAn anHom vuotHom nuoi oNha gioi ao coAo vo ngayCuoi trai vat thucAnTrai sp tn donNho online daXem`.
 
-## Bản thử Phaser (`v2/`)
+## Bản Phaser (`v2/`)
 
-Đang chuyển game sang Phaser 4.3 (chạy trên web, không cần tải). Bản chính vẫn là `lang-hoa.html`; bản thử ở `/v2/`. Không có bước build: `index.html` nạp `lib/phaser.esm.min.js` qua import map.
+Game viết lại bằng Phaser 4.3, chạy trên web ở `/v2/`, đã có ĐỦ tính năng của `lang-hoa.html`. Tính năng mới nên làm ở đây. Không có bước build: `index.html` nạp `lib/phaser.esm.min.js` qua import map; phải mở qua HTTP.
 
-- **Đã có:** màn hình chính, làng (đi lại, dân làng, trò chuyện đơn giản), vườn (trồng, tưới, hái, mở đất, hạt thần bí), Tiệm hạt giống, ngủ và lưu, ngày đêm, mùa, thời tiết, cần điều khiển cảm ứng.
-- **Chưa chuyển:** đơn hàng và gói hoa, quà và thiện cảm, 3 cửa hàng còn lại, trong tiệm hoa, trại, thú cưng, câu cá, thương nhân, shipper, đám cưới, tủ đồ, sổ hoa.
-- **Bản lưu:** khóa riêng `langhoa-v2`. Lần đầu chép từ `langhoa`, không bao giờ ghi vào `langhoa`. Giữ nguyên tên trường và mã nhân vật để sau này dùng lại được bản lưu thật.
-- **File:** `src/trang-thai.js` (trạng thái, luật chơi, không dính hình), `src/du-lieu.js` (hoa, dân làng), `src/canh.js` (cảnh nền chung: camera, ánh sáng, thời tiết, điều khiển, tương tác qua mảng `dich`), `src/lang.js`, `src/vuon.js`, `src/giao-dien.js` + `giao-dien.css` (HTML phủ trên canvas), `src/am-thanh.js`, `src/main.js`.
-- **Bản đồ:** `ban-do/lang.tmj`, `vuon.tmj`, mở bằng Tiled. Lớp `va` là ô chặn đường (đang ẩn), lớp `vat` là nhà, cây, hoa, đèn, lớp `diem` là cửa ra vào. Dời nhà thì phải dời cả `diem` và tô lại `va`. Đã sửa tay trong Tiled thì ĐỪNG chạy lại `cong-cu/tao-ban-do.py` vì nó ghi đè.
-- **Tự kiểm luật chơi:** `node v2/cong-cu/thu.mjs`. Thử trong console (chỉ ở localhost): biến `game`.
+- **Bản lưu:** khóa riêng `langhoa-v2`. Lần đầu chép từ `langhoa`, không bao giờ ghi vào `langhoa`. Giữ nguyên tên trường và mã (bin, rosie, jade, khungAnh, ro…) vì bản lưu dùng chúng; chỉ đổi `ten` khi muốn đổi tên hiển thị. Chỉ lưu khi ngủ.
+- **Nền chung:** `src/canh.js` (lớp `Canh`: bản đồ, camera, ánh sáng, thời tiết, điều khiển, `dich` = thứ tương tác được, tiện ích `themChan`, `themDi`, `bongBong`, `themDen`; hàm `langThang`), `src/trang-thai.js` (biến `S`, sang ngày, luật vườn), `src/du-lieu.js` (mọi dữ liệu, có chú thích), `src/giao-dien.js` (`UI.noi` hộp thoại, `UI.hop` hộp lớn, `UI.cuaHang` cửa hàng, HUD), `src/am-thanh.js`.
+- **Điểm nối `src/dau-noi.js`:** mỗi tính năng là một file tự đăng ký vào `PHAN` (dựng và cập nhật trong cảnh), `QUAY` (quầy tiệm), `HANG` (hàng trong 4 tiệm), `CUOI_NGAY`/`SANG_NGAY`. Thêm tính năng = thêm file + một dòng import trong `main.js`.
+- **Cảnh:** `lang.js`, `vuon.js`, `tiem.js` (trong tiệm, quầy, nội thất, trang trí cửa), `trai.js` (trại, cổng mua đất).
+- **Tính năng:** `dan-lang.js` + `luat-don.js` + `don-hang.js` (dân làng, đơn, gói hoa, đám cưới), `tu-do.js`, `so-hoa.js` + `so-hoa-luat.js`, `huong-dan.js`, `thu-cung.js`, `luat-trai.js`, `cau-ca.js`, `thuong-nhan.js` + `luat-thuong-nhan.js`, `shipper.js` + `luat-online.js`, `cua-hang.js`.
+- **Bản đồ:** `ban-do/*.tmj`, mở bằng Tiled. Lớp `va` là ô chặn đường (đang ẩn), `vat` là nhà, cây, hoa, đèn, `diem` là cửa và điểm đứng. Dời nhà thì phải dời cả `diem` và tô lại `va`. `cong-cu/tao-ban-do.py <tên>` dựng lại từ đầu và GHI ĐÈ bản đồ được nêu tên.
+- **Hình:** `hinh/`. Script tạo hình: `cong-cu/tao-khung.py` (khung giao diện), `tao-vat-pham.py`, `tao-ca.py`.
+- **Tự kiểm:** `node v2/cong-cu/thu.mjs` và các file `thu-*.mjs` cùng thư mục. Thử trong console (chỉ ở localhost): biến `game`.
+- **Ghi công hình** nằm ở màn hình chính và cuối hộp Hướng dẫn. Không xóa (Sprout Lands bắt buộc).
+- **Chưa làm:** chưa thử trên điện thoại thật; khi người dùng đồng ý thì đổi `index.html` ở gốc trỏ sang `v2/`.
 
 ## Việc nhỏ còn dở (làm cái nào cũng được)
 

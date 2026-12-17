@@ -1,10 +1,11 @@
 // Trạng thái và luật chơi, không dính tới Phaser hay DOM.
-import {HOA,KHACH,IDS,MUA,NGAY_MOI_MUA,MANH,MANH_GIA,TROI} from './du-lieu.js';
+import {HOA,KHACH,IDS,MUA,NGAY_MOI_MUA,MANH,MANH_GIA,TROI,TI_LE} from './du-lieu.js';
+import {CUOI_NGAY,SANG_NGAY} from './dau-noi.js';
 
 // Bản thử lưu riêng ở 'langhoa-v2'; lần đầu chép tiến trình từ 'langhoa' và không bao giờ ghi vào khóa cũ.
 const KHOA='langhoa-v2';
 const doc=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
-const gieo=a=>a[Math.random()*a.length|0];
+export const gieo=a=>a[Math.random()*a.length|0];
 const troi=()=>gieo(['nang','nang','may','may','mua','gat']);
 const moi=()=>({day:1,money:30,seed:'huongduong',hat:{hoami:4,huongduong:4},mo:1,o:{},stock:{huongduong:[3,3,3]},thoi:'nang',mai:troi(),mua:{},am:{sfx:true,nhac:false},gio:0,tin:'Chào buổi sáng! Làng mới tinh đang chờ bạn ghé thăm.'});
 
@@ -12,7 +13,11 @@ export const S={};
 function nap(d){
   for(const k in S)delete S[k];
   Object.assign(S,d);
-  S.gio??=0;S.hat??={hoami:4,huongduong:4};S.thay??={};S.bst??={};S.tc??={};S.gioi??='nam';S.kh??={};S.stock??={};S.am??={sfx:true,nhac:false};S.mua??={};S.mai??=troi();
+  S.gio??=0;S.hat??={hoami:4,huongduong:4};S.stock??={};S.am??={sfx:true,nhac:false};S.mai??=troi();S.gioi??='nam';S.ao??='thuong';S.coAo??={thuong:1};S.vo??=null;S.ngayCuoi??=null;S.trai??=false;S.tn??={day:0,mua:{}};
+  for(const k of ['thay','tc','kh','mua','noiHom','tangHom','qua','ca','tcThu','doAn','anHom','vuotHom','oNha','sp','daXem'])S[k]??={};
+  for(const k of ['orders','donNho','online','nuoi','vat'])S[k]??=[];
+  for(const k of ['cauHom','bstQua','thucAnTrai'])S[k]??=0;
+  S.bst??=Object.fromEntries(Object.keys(S.thay).map(f=>[f,1]));
   for(const f in HOA)S.stock[f]??=[];
   for(const i of IDS)S.kh[i]??={next:KHACH[i].mo,res:[]};
 }
@@ -30,12 +35,15 @@ export const tenTroi=()=>S.thoi==='mua'&&muaNay().ten==='Đông'?'Tuyết':TROI[
 export const daNo=p=>p.age>=HOA[p.f].ngay;
 export const giaiDoan=p=>{const t=p.age/HOA[p.f].ngay;return p.age<=0?0:t<.5?1:t<1?2:3};
 export const hoaTrong=()=>Object.keys(HOA).filter(f=>!HOA[f].sieu&&(!HOA[f].hiem||S.mua[f]));
+export const hoaCo=()=>Object.keys(HOA).filter(f=>HOA[f].sieu?S.stock[f].length||S.thay[f]:!HOA[f].hiem||S.mua[f]); // hoa có thể dùng để gói
+export const soBong=()=>Object.values(S.stock).reduce((a,x)=>a+x.length,0);
+// Lấy n bông loài f khỏi kho, bông sắp héo trước
+export const layHoa=(f,n=1)=>S.stock[f].sort((a,b)=>a-b).splice(0,n);
 export const thanhHat=()=>[...hoaTrong(),...(S.hat.thanbi>0||S.seed==='thanbi'?['thanbi']:[])];
 export const tenHat=f=>f==='thanbi'?'Hạt thần bí':HOA[f].ten;
 export const manhCua=(i,j)=>MANH.findIndex(([x,y])=>i>=x&&i<x+4&&j>=y&&j<y+4);
-const tuoiLau=()=>S.mua.tu?6:3;
+export const tuoiLau=()=>S.mua.tu?6:3;
 
-const TI_LE=[['hongxanh',.0875],['senvang',.0875],['hdbac',.0875],['oaihh',.0875],['lanlua',.05],['cauvong',.05]];
 function gieoThanBi(r=Math.random()){
   for(const [f,t] of TI_LE){if(r<t)return f;r-=t}
   return gieo(Object.keys(HOA).filter(f=>!HOA[f].sieu));
@@ -69,7 +77,7 @@ export function muaHat(f,n){const g=HOA[f].hat*n;if(HOA[f].sieu||S.money<g)retur
 export function moGiong(f){const g=HOA[f].hiem;if(!g||S.mua[f]||S.money<g)return false;S.money-=g;S.mua[f]=1;return true}
 
 export function ngayMoi(){
-  const nhanh=S.thoi==='gat'?2:1,muaQua=muaNay();let heo=0;const tin=[];
+  const nhanh=S.thoi==='gat'?2:1,muaQua=muaNay();let heo=0;const tin=CUOI_NGAY.map(f=>f());
   S.day++;S.gio=0;S.nhacNgu=0;
   for(const f in S.stock){const t=S.stock[f].length;S.stock[f]=S.stock[f].map(d=>d-nhanh).filter(d=>d>0);heo+=t-S.stock[f].length}
   for(const p of Object.values(S.o)){
@@ -84,6 +92,8 @@ export function ngayMoi(){
   if(m!==muaQua)tin.push(`Sang mùa ${m.ten} rồi! Hoa đúng mùa: ${m.hoa.map(f=>HOA[f].ten).join(', ')}.`);
   if(heo)tin.push(`${heo} bông trong kho đã héo.`);
   const no=Object.values(S.o).filter(daNo).length;if(no)tin.push(`Vườn có ${no} bông nở, hái được rồi.`);
-  S.tin=tin.join(' ');
+  tin.push(...SANG_NGAY.map(f=>f()));
+  if(S.money<1&&!Object.keys(S.o).length&&!soBong()&&!Object.values(S.hat).some(n=>n>0)){S.money+=20;tin.push('Cô hàng xóm cho bạn mượn 20k mua hạt giống.')}
+  S.tin=tin.filter(Boolean).join('\n');
   luu();
 }

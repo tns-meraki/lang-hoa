@@ -12,17 +12,17 @@ const CHU_BIEN={font:'Agbalumo',dam:'400'},CHU_NOI={mau:'#fff5e2',vien:'#3d2a3c'
 
 export class Vuon extends Canh{
   constructor(){super('vuon');this.chonHat=true}
-  create(){
+  create(d){
     Object.assign(this,{keo:null,tro:null,cay:{},che:[]});
     const v=this.cache.tilemap.get('vuon').data.layers.find(l=>l.name==='diem').objects.find(o=>o.name==='vao');
-    this.dungCanh('vuon',v.x,v.y,1);
+    if(d.o==='trai')this.dungCanh('vuon',(X+16)*T,(Y+7.8)*T,2);else this.dungCanh('vuon',v.x,v.y,1);
     this.oVien=this.add.graphics().setDepth(4950);
     this.giot=this.add.particles(0,0,'cham',{emitting:false,lifespan:420,speedX:{min:-16,max:16},speedY:{min:-34,max:-8},gravityY:150,scale:{start:.45,end:.15},tint:[0x8fd0f2,0xc4e9fb,0x5fb0e0]}).setDepth(4500);
     this.lap=this.add.particles(0,0,'cham',{emitting:false,lifespan:650,speed:{min:14,max:38},scale:{start:.5,end:0},rotate:{start:0,end:180},tint:[0xffe08a,0xffffff,0xf7b6c8]}).setDepth(4500);
     this.luoi=this.add.graphics().setDepth(-5);for(const k in S.o)this.veCay(k);
     MANH.forEach((_,m)=>{if(m>=S.mo)this.cheManh(m);else this.keLuoi(m)});
-    this.buomBay(6,X*T,Y*T,18*T,13*T);UI.thanh(true);UI.hud();
-    if(!S.daXemVuon2){S.daXemVuon2=1;this.time.delayedCall(450,()=>UI.noi({ten:'Vườn sau nhà',cau:'Chọn hạt ở thanh phía trên, rồi chạm vào ô đất để trồng, tưới và hái. Giữ và kéo để làm nhiều ô liền nhau.',chon:[['Đã hiểu',UI.dong]]}))}
+    this.buomBay(6,X*T,Y*T,18*T,13*T);UI.thanh(true);UI.hud();this.noiPhan();
+    if(!S.daXem.vuon){S.daXem.vuon=1;this.time.delayedCall(450,()=>UI.noi({ten:'Vườn sau nhà',cau:'Chọn hạt ở thanh phía trên, rồi chạm vào ô đất để trồng, tưới và hái. Giữ và kéo để làm nhiều ô liền nhau.',chon:[['Đã hiểu',UI.dong]]}))}
   }
   tam(i,j){return [(X+i+.5)*T,(Y+j+1)*T]} // điểm giữa đáy ô
 
@@ -38,7 +38,7 @@ export class Vuon extends Canh{
   }
 
   // ---------- mảnh chưa mở: cỏ dại phủ, mảnh kế tiếp có biển giá ----------
-  hienDat(m,b){const [x,y]=MANH[m];this.lopDat.forEachTile(t=>t.setVisible(b),this,X+x,Y+y,4,4)}
+  hienDat(m,b){const [x,y]=MANH[m];this.lop.dat.forEachTile(t=>t.setVisible(b),this,X+x,Y+y,4,4)}
   keLuoi(m){ // kẻ mờ ranh từng ô
     const [a,b]=MANH[m].map((v,i)=>(v+(i?Y:X))*T);this.luoi.lineStyle(1,0x5a3a2e,.16);
     for(let k=1;k<4;k++)this.luoi.lineBetween(a+k*T,b+2,a+k*T,b+4*T-2).lineBetween(a+2,b+k*T,a+4*T-2,b+k*T);

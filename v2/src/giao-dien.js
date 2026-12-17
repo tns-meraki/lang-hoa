@@ -1,11 +1,13 @@
 // Giao diện HTML phủ trên canvas: HUD, hộp thoại, cửa hàng, thanh hạt, màn hình chính.
-import {HOA,KHACH} from './du-lieu.js';
-import {S,coLuu,chuGio,gioGame,muaNay,tenTroi,hoaTrong,thanhHat,tenHat,muaHat,moGiong} from './trang-thai.js';
+import {HOA} from './du-lieu.js';
+import {S,coLuu,chuGio,gioGame,muaNay,tenTroi,thanhHat,tenHat} from './trang-thai.js';
 import {am,nhac} from './am-thanh.js';
 const $=id=>document.getElementById(id);
 const IC={xu:0,nang:1,may:2,mua:3,gat:4,tuyet:5,trang:6,loa:7,tat:8};
 export const camUng=matchMedia('(pointer:coarse)').matches;
-const hoa=(f,y=1)=>`<i class="hoa" style="--x:${HOA[f].cot};--y:${y}"></i>`;
+// Hình trong HTML: hoa (y=0 gói hạt, y=1 bông), hoặc cắt một khung w×h tại (x,y) của hinh/<ten>.png phóng to k lần
+export const hoa=(f,y=1)=>`<i class="hoa" style="--x:${HOA[f].cot};--y:${y}"></i>`;
+export const hinh=(ten,x,y,w,h,k=3)=>`<i class="cat" style="width:${w*k}px;height:${h*k}px"><img src="hinh/${ten}.png" alt="" style="zoom:${k};margin:${-y}px 0 0 ${-x}px"></i>`;
 
 // ---------- HUD ----------
 export function hud(){
@@ -26,10 +28,13 @@ export function baoNho(t){const b=$('bao');b.textContent=t;b.classList.add('mo')
 let hChu=0,xongChu=null;
 export const dangMo=()=>!$('loi').hidden||$('hop').open||document.body.classList.contains('tieude')||$('ngay').classList.contains('mo');
 export function dong(){clearInterval(hChu);xongChu=null;$('loi').hidden=true;if($('hop').open)$('hop').close();nutChoi()}
-// noi({ten,id,cau,chon:[[nhãn,hàm,tắt?]]}): id là mã nhân vật để vẽ chân dung
-export function noi({ten,id,cau,chon=[['Được',dong]]}){
-  clearInterval(hChu);$('loi').hidden=false;$('lTen').textContent=ten;
-  $('lMat').hidden=!id;if(id)$('lMat').innerHTML=`<i style="background-image:url(hinh/nv-${id}.png)"></i>`;
+// noi({ten, id?, mat?, tim?, cau, phu?, chon:[[nhãn,hàm,tắt?]]})
+// id: mã nhân vật để vẽ chân dung (hinh/nv-<id>.png), hoặc mat: HTML chân dung riêng. tim: điểm thiện cảm 0-100. phu: dòng nhỏ bên dưới.
+export function noi({ten,id,mat,tim,cau,phu='',chon=[['Được',dong]]}){
+  if($('hop').open)$('hop').close();
+  clearInterval(hChu);$('loi').hidden=false;$('lTen').textContent=ten;$('lPhu').textContent=phu;
+  $('lMat').hidden=!id&&!mat;if(mat||id)$('lMat').innerHTML=mat||`<i style="background-image:url(hinh/nv-${id}.png)"></i>`;
+  if(tim!=null){const t=document.createElement('span');t.className='tim';t.setAttribute('aria-label',`Thiện cảm ${tim} trên 100`);t.innerHTML=`<i style="width:${tim}%"></i>`;$('lTen').append(t)}
   // chữ hiện dần; chữ chưa hiện vẫn chiếm chỗ nên khung không giật
   const p=$('lCau'),chu=[...cau];let n=0;
   const ve=()=>{p.textContent=chu.slice(0,n).join('');if(n<chu.length){const s=document.createElement('span');s.textContent=chu.slice(n).join('');p.append(s)}};
@@ -67,25 +72,35 @@ $('thanh').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(
 export function chonHat(n){const f=thanhHat()[n];if(f){S.seed=f;am('noi');thanh()}}
 export function viTriO(f){const r=$('thanh').querySelector(`[data-f="${f}"]`)?.getBoundingClientRect();return r&&[r.x+r.width/2,r.y+r.height/2]}
 
-// ---------- tiệm hạt giống ----------
-export function tiemHat(){
-  const cuon=$('hop').querySelector('.cuon')?.scrollTop||0,mua=muaNay().hoa;
-  const mon=(f,n,nut)=>`<div class="mon">${hoa(f,n)}<div><b>${HOA[f].ten}</b><small>${n?HOA[f].y.split(' · ')[1]:`Nở sau ${HOA[f].ngay} ngày${mua.includes(f)?' · đúng mùa':''}<br>Đang có ${S.hat[f]||0} hạt`}</small></div><div class="hang">${nut}</div></div>`;
-  const nut=(g,f,n,gia,t)=>`<button class="nut" data-g="${g}" data-f="${f}" data-n="${n}" ${S.money<gia?'disabled':''}>${t}</button>`;
-  const khoa=Object.keys(HOA).filter(f=>HOA[f].hiem&&!S.mua[f]);
-  $('hop').innerHTML=`<header><h2>Tiệm hạt giống</h2><span class="tien"><i class="ic"></i>${S.money}k</span><button class="nut" data-g="dong">Đóng</button></header>
-   <div class="cuon"><div class="luoi">${hoaTrong().map(f=>mon(f,0,nut('hat',f,1,HOA[f].hat,`1 hạt ${HOA[f].hat}k`)+nut('hat',f,5,HOA[f].hat*5,`5 hạt ${HOA[f].hat*5}k`))).join('')}</div>
-   ${khoa.length?`<h3>Giống hiếm, mua một lần để mở</h3><div class="luoi">${khoa.map(f=>mon(f,1,nut('giong',f,1,HOA[f].hiem,`Mở ${HOA[f].hiem}k`))).join('')}</div>`:''}</div>`;
-  if(!$('hop').open)$('hop').showModal();
-  $('hop').querySelector('.cuon').scrollTop=cuon;nutChoi();
+// ---------- hộp lớn ----------
+// hop(tiêu đề, html, {bam(g,data,nút), tien, dong}): nút có data-g="..." khi bấm gọi bam. Gọi lại hop để vẽ lại, vẫn giữ chỗ cuộn.
+let bamHop=null,dongHop=null;
+export function hop(ten,html,{bam,tien=false,dong:khiDong}={}){
+  const h=$('hop'),cuon=h.querySelector('.cuon')?.scrollTop||0,mo=h.open;bamHop=bam;dongHop=khiDong;
+  $('loi').hidden=true;clearInterval(hChu);xongChu=null;
+  h.innerHTML=`<header><h2>${ten}</h2>${tien?`<span class="tien"><i class="ic"></i>${S.money}k</span>`:''}<button class="nut" data-g="dong">Đóng</button></header><div class="cuon">${html}</div>`;
+  if(!mo)h.showModal();else h.querySelector('.cuon').scrollTop=cuon;nutChoi();
 }
+export const dongHopLon=()=>{if($('hop').open)$('hop').close()};
 $('hop').addEventListener('click',e=>{
   if(e.target===$('hop')){const r=$('hop').getBoundingClientRect();if(e.clientX<r.x||e.clientX>r.right||e.clientY<r.y||e.clientY>r.bottom)$('hop').close();return}
-  const b=e.target.closest('[data-g]');if(!b)return;const {g,f,n}=b.dataset;
-  if(g==='dong')return $('hop').close();
-  if(g==='hat'?muaHat(f,+n):moGiong(f)){am('xu');hud();tiemHat();$('hop').querySelector(`[data-g="${g}"][data-f="${f}"][data-n="${n}"]`)?.focus()}
+  const b=e.target.closest('[data-g]');if(!b)return;if(b.dataset.g==='dong')return $('hop').close();
+  const ds={...b.dataset};bamHop?.(b.dataset.g,b.dataset,b);
+  if($('hop').open)[...$('hop').querySelectorAll('[data-g]')].find(x=>Object.entries(ds).every(([k,v])=>x.dataset[k]===v)&&!x.disabled)?.focus({preventScroll:true});
 });
-$('hop').addEventListener('close',()=>{am('noi');nutChoi()});
+$('hop').addEventListener('close',()=>{if($('hop').open)return;am('noi');const f=dongHop;bamHop=dongHop=null;nutChoi();f?.()});
+
+// ---------- cửa hàng ----------
+// cuaHang(tên, ()=>[nhóm]): nhóm = {ten?, mon:[{hinh:HTML, ten, mo, co?:'Đang có 3', da?:true nếu đã mua, nut:[{t:nhãn, gia, lam, tat?}]}]}
+// Giá tự trừ vào S.money khi bấm; lam() chỉ cần giao hàng. lam trả false thì không trừ tiền.
+export function cuaHang(ten,layNhom){
+  const ve=()=>{
+    const nhom=layNhom().filter(n=>n&&n.mon.length),ds=[];
+    hop(ten,nhom.map(n=>`${n.ten?`<h3>${n.ten}</h3>`:''}<div class="luoi">${n.mon.map(m=>`<div class="mon ${m.da?'da':''}"><span class="anh">${m.hinh||''}</span><div><b>${m.ten}</b><small>${m.mo||''}</small>${m.co?`<small class="co">${m.co}</small>`:''}</div><div class="hang">${m.da?'<span>Đã có</span>':m.nut.map(n=>`<button class="nut" data-g="mua" data-n="${ds.push(n)-1}" ${n.tat||S.money<n.gia?'disabled':''}>${n.t}</button>`).join('')}</div></div>`).join('')}</div>`).join(''),
+      {tien:true,bam:(g,d)=>{const n=ds[d.n];if(S.money<n.gia||n.lam()===false)return am('loi');S.money-=n.gia;am('xu');hud();if($('hop').open)ve()}});
+  };
+  ve();
+}
 
 // ---------- sang ngày ----------
 const cho=ms=>new Promise(r=>setTimeout(r,ms));

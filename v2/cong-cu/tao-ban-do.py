@@ -1,6 +1,6 @@
-# Dựng v2/ban-do/*.tmj và hình trong v2/hinh. Chạy từ thư mục gốc: python v2/cong-cu/tao-ban-do.py
-# CẢNH BÁO: chạy lại sẽ ghi đè bản đồ đã sửa bằng tay trong Tiled.
-import json,math,os,random
+# Dựng hình gạch và bản đồ. Chạy từ thư mục gốc: python v2/cong-cu/tao-ban-do.py lang vuon trong trai (chỉ ghi những bản đồ được nêu tên)
+# CẢNH BÁO: bản đồ được nêu tên sẽ bị ghi đè, mất những gì đã sửa bằng tay trong Tiled.
+import json,math,os,random,sys
 from PIL import Image,ImageDraw
 T=16;SL='assets/sproutlands/Sprout Lands - Sprites - Basic pack/';H='v2/hinh/';B='v2/ban-do/'
 mo=lambda p:Image.open(p).convert('RGBA')
@@ -86,9 +86,10 @@ def rao(W,HH,tap,goc):return[goc+RAO[tuple(int(p in tap) for p in[(i,j-1),(i+1,j
 BO=[('g-co',11,7),('g-duong',11,7),('g-dat',11,7),('g-rao',4,4)]
 VAT=[]
 def ban_do(ten,W,HH,lop,vatt,diem):
+    if ten not in sys.argv[1:]:return
     ts=[];gid=1;goc={}
     for n,c,r in BO:ts.append(dict(firstgid=gid,name=n,image=f'../hinh/{n}.png',imagewidth=c*T,imageheight=r*T,tilewidth=T,tileheight=T,columns=c,tilecount=c*r,margin=0,spacing=0));goc[n]=gid;gid+=c*r
-    ds=sorted(f[:-4] for f in os.listdir(H) if f[:-4].split('-')[0].rstrip('012') in('cay','bui','la','nho','nha','san','den','ghe','bang','hoa') and f!='hoa.png')
+    ds=sorted(f[:-4] for f in os.listdir(H) if f[:-4].split('-')[0].rstrip('012') in('cay','bui','la','nho','nha','san','den','ghe','bang','hoa','nen','chuong','mang') and f!='hoa.png')
     goc_vat=gid;ti=[]
     for k,n in enumerate(ds):w,h=Image.open(H+n+'.png').size;ti.append(dict(id=k,image=f'../hinh/{n}.png',imagewidth=w,imageheight=h))
     ts.append(dict(firstgid=gid,name='vat',columns=0,tilecount=len(ti),tilewidth=192,tileheight=83,margin=0,spacing=0,tiles=ti,grid=dict(orientation='orthogonal',width=1,height=1)))
@@ -179,3 +180,30 @@ while n<60:
 va|={(i,Y+16) for i in range(W)}
 lop=lambda g:[('co',ghep(W,HH,lambda i,j:True,'co',g['g-co'],co_rai)),('duong',ghep(W,HH,lambda i,j:(i,j) in D,'duong',g['g-duong'])),('dat',ghep(W,HH,lambda i,j:(i,j) in dt,'duong',g['g-dat'])),('rao',rao(W,HH,rv,g['g-rao'])),('va',[g['g-co']+12 if (i,j) in va else 0 for j in range(HH) for i in range(W)])]
 ban_do('vuon',W,HH,lop,vat_v,[('ve-lang',(X+9)*T,(Y+14.6)*T),('vao',(X+9)*T,(Y+12.6)*T)])
+
+# ---------- trong tiệm hoa 12×9: nền là một hình, chỉ cần lớp chặn đường ----------
+W,HH=12,9
+va={(i,j) for i in range(W) for j in range(HH) if j<2 or i in(0,11) or (j==8 and i not in(5,6))}|{(1,2),(1,3),(3,2),(5,2),(7,2),(8,2),(9,2)}
+ban_do('trong',W,HH,lambda g:[('va',[g['g-co']+12 if (i,j) in va else 0 for j in range(HH) for i in range(W)])],[('nen-trong',0,0)],
+ [('ve-lang',6*T,8.7*T),('vao',6*T,7.6*T),('day',2.5*T,3.8*T),('giuong',1.5*T,3.6*T),('so',3.5*T,3*T),('tu',5.5*T,3*T),('quay',8.5*T,3*T)])
+
+# ---------- trại: khu 16×12 ô như bản cũ, lệch 9,10 ----------
+W,HH,X,Y=34,32,9,10
+D={(i,Y+j) for i in range(0,X+3) for j in(5,6)}
+rt={(X+i,Y+j) for i in range(16) for j in(0,11)}|{(X+i,Y+j) for i in(0,15) for j in range(12) if not(i==0 and j in(5,6))}
+va=set(rt)|{(X+i,Y+j) for j in(1,2,3) for i in(3,4,5,6,7,11,12,13)}|{(X+i,Y+5) for i in(6,7,11,12)}
+vat_v=[('chuong-go',X*T+41,Y*T+14),('chuong-ga',(X+11)*T,(Y+1)*T),('mang-co',(X+6)*T,(Y+5)*T),('mang-nuoc',(X+11)*T,(Y+5)*T)]
+trong_rao=lambda i,j:X-1<=i<X+17 and Y-1<=j<Y+13
+ban=set(rt)|D|va|{(i,j) for i in range(X-1,X+17) for j in range(Y-1,Y+13)}
+n=0
+while n<130:
+    cay(R.randrange(W),R.randrange(HH),R.choice([0,0,1,2]));n+=1
+ban-={(i,j) for i in range(X+1,X+15) for j in range(Y+4,Y+11)}-va-D
+n=0
+while n<55:
+    i,j=R.randrange(W),R.randrange(HH);n+=1
+    if (i,j) in ban:continue
+    x,y=R.choice(NHO);vat_v.append((f'nho-{x}{y}',i*T+R.randint(-2,2),j*T+R.randint(-2,2)));ban.add((i,j))
+va|={(X-3,j) for j in range(HH)}
+lop=lambda g:[('co',ghep(W,HH,lambda i,j:True,'co',g['g-co'],co_rai)),('duong',ghep(W,HH,lambda i,j:(i,j) in D,'duong',g['g-duong'])),('rao',rao(W,HH,rt,g['g-rao'])),('va',[g['g-co']+12 if (i,j) in va else 0 for j in range(HH) for i in range(W)])]
+ban_do('trai',W,HH,lop,vat_v,[('ve-vuon',(X-.6)*T,(Y+6.4)*T),('vao',(X+1.5)*T,(Y+6.4)*T)])

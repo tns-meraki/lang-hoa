@@ -1,0 +1,12 @@
+/* Bảng nhỏ khi đang câu cá: phủ giữa phía dưới màn hình, chừa chỗ cho nút A bên phải */
+.cau-bang{--p:2px;position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(340px,calc(100vw - 16px));display:grid;gap:8px}
+.cau-tin{margin:0;text-align:center;font-size:14px;line-height:1.3}
+.cau-thanh{position:relative;height:18px;margin:3px 0;background:#e9dcc3;border:2px solid #6e4a5c}
+.cau-thanh[hidden]{display:none}
+.cau-xanh{position:absolute;top:0;bottom:0;width:22%;background:#6fbf73}
+.cau-vach{position:absolute;top:-4px;bottom:-4px;width:4px;background:#c2456a;box-shadow:0 0 0 1px #fff8}
+.cau-nut{display:flex;gap:6px}
+.cau-nut .nut{min-height:52px}
+.cau-keo{flex:2;font:400 24px/1 Agbalumo,system-ui}
+.cau-thoi{flex:1}
+@media(max-width:520px){.cau-bang{left:8px;transform:none;width:calc(100vw - 124px)}}

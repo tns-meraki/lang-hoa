@@ -6,7 +6,7 @@ function on(b,d,f=1500,v=.3){const buf=AC.createBuffer(1,AC.sampleRate*d,AC.samp
 const AM={
   nuoc:t=>on(t,.3),trong:t=>{on(t,.09,500,.35);tone(330,t+.05,.12,'sine',.08)},hai:t=>{tone(520,t,.12,'sine',.14);tone(780,t+.06,.15,'sine',.1)},
   xu:t=>{tone(1568,t,.08,'square',.03);tone(2093,t+.07,.2,'square',.03)},noi:t=>tone(660,t,.05,'triangle',.07),chu:t=>tone(380+Math.random()*60,t,.03,'triangle',.035),
-  cua:t=>{on(t,.12,300,.4);tone(196,t+.04,.12,'sine',.08)},buoc:t=>on(t,.05,700,.05),ngay:t=>[392,523,659,784].forEach((f,i)=>tone(f,t+i*.16,.7,'sine',.06)),loi:t=>tone(160,t,.14,'triangle',.12)};
+  cua:t=>{on(t,.12,300,.4);tone(196,t+.04,.12,'sine',.08)},buoc:t=>on(t,.05,700,.05),chuong:t=>[2093,2637,3136,2349].forEach((f,i)=>tone(f,t+i*.11,1.2,'sine',.035)),tim:t=>[523,659,784].forEach((f,i)=>tone(f,t+i*.14,.5,'triangle',.1)),ngay:t=>[392,523,659,784].forEach((f,i)=>tone(f,t+i*.16,.7,'sine',.06)),loi:t=>tone(160,t,.14,'triangle',.12)};
 export function am(k){if(S.am.sfx&&ac())AM[k](AC.currentTime)}
 export function nhac(){
   clearInterval(nhacId);if(!S.am.nhac||!ac())return;
